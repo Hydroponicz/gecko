@@ -20,7 +20,9 @@ Status: **5a done**, 5b in progress.
 - Controls: get in/out Triangle/Y/F; gas R2/W; brake/reverse L2/S; steer left stick/A-D;
   handbrake Square/X/Space; camera right stick/mouse (re-centres behind the car after 1.5s).
 - Starter car: a beat-up sedan parked on the avenue by the warehouse loading bay.
-- Can only get out below ~10 km/h (or when flipped). Exit by the driver's door, else other side, else behind.
+- Can only get out below ~10 km/h (or when flipped) for now. Planned with combat/health: bail out at any
+  speed (dive + tumble), taking damage that scales with speed; the car keeps rolling without a driver.
+- Exit by the driver's door, else other side, else behind.
 
 ### Trunk (general container, weapon-ready)
 - Space-based: most items 1, duffel bag 6. Sedan: 20 space (20 bricks, or 3 bags + 2 bricks).

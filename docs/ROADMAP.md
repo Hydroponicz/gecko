@@ -14,7 +14,9 @@ One testable slice at a time. Each slice is built on `preview`, tested, then mer
 6. **Robberies & street dealing** — starting-money sources.
 7. **Police & heat**
 8. **Custom DualSense layer** — adaptive triggers, touchpad, HD haptics (USB), our code owns all controller output.
-9. **Combat** — guns, melee.
+9. **Combat** — guns, melee, player health.
+   Also: **bail out of moving vehicles** at any speed (dive + tumble/ragdoll), damage scaling with speed;
+   the abandoned car keeps rolling. Needs player health, so it lands here.
 
 10. **Vehicle damage** — crash cage (hybrid soft-body deformation) + detachable parts, mechanical damage.
     Start with a 1-2 day spike on one car. Needs vehicles modelled as separate parts (body, doors, hood,
