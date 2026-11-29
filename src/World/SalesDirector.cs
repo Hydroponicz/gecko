@@ -77,12 +77,18 @@ public partial class SalesDirector : Node3D
 
     private void SpawnContact(Deal deal)
     {
-        var view = new ContactView { Name = $"Contact_{deal.Contact.Name.Replace(' ', '_')}" };
+        // Position must be set before entering the tree: this is a physics body, and changing its
+        // sync mode after placing it snapped it back to the map origin.
+        var view = new ContactView
+        {
+            Name = $"Contact_{deal.Contact.Name.Replace(' ', '_')}",
+            SyncToPhysics = false,
+            Position = deal.Spot.Position - GlobalPosition,
+        };
         AddChild(view);
-        view.GlobalPosition = deal.Spot.Position;
         view.Setup(deal, _sales);
         _contacts[deal] = view;
-        GD.Print($"[Sales] {deal.Contact.Name} arrived at {deal.Spot.Name} {deal.Spot.Position}");
+        GD.Print($"[Sales] {deal.Contact.Name} arrived at {deal.Spot.Name}: spot {deal.Spot.Position}, actually at {view.GlobalPosition}");
         view.TreeExited += () => _contacts.Remove(deal);
     }
 

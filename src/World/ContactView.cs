@@ -44,7 +44,6 @@ public partial class ContactView : AnimatableBody3D, IInteractable
     {
         _deal = deal;
         _sales = sales;
-        SyncToPhysics = false;
         AddToGroup(PayphoneNode.InteractablesGroup);
         bool distributor = deal.Contact.Kind == ContactKind.Distributor;
         _material = new StandardMaterial3D
