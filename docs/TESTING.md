@@ -131,7 +131,9 @@ The sedan is parked on the avenue east of the warehouse, facing the loading bay.
 - [ ] Workers walk around the parked car.
 - [ ] Trunk: stand behind the car, Triangle / Y / F opens it (lid swings up); closed trunk can't be targeted.
 - [ ] Open trunk: L2 at the back: Load what you carry, Take items back (tap 1, hold all). Triangle again closes it.
-- [ ] Trunk holds 20 bricks, or 3 duffel bags; cargo shows on the rear deck.
+- [ ] Trunk holds a mix: e.g. 20 bricks + 1 bag, or 12 bricks + 3 bags (bags take 4 spaces); cargo shows on the rear deck.
+- [ ] Holding bricks with a bag on your back: both "Load Counterfeit Brick" and "Load the bag on your back" are offered.
+- [ ] "Take out..." opens a list of everything in the trunk.
 - [ ] In the car, hold D-pad up (or right mouse) near a worker: targeting menu + camera turns to them.
 - [ ] Gray-box streets and buildings around the area; nothing to fall through.
 

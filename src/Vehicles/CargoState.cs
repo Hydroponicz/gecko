@@ -6,7 +6,8 @@ using Gecko.Production;
 namespace Gecko.Vehicles;
 
 /// <summary>
-/// A vehicle's trunk: general storage measured in "space". Most items take 1, a duffel bag 6.
+/// A vehicle's trunk: general storage measured in "space", holding any mix of things.
+/// Most items take 1, a duffel bag 4.
 /// Built as a general container so weapons can be stored here later.
 /// </summary>
 public sealed class CargoState(int capacity)
@@ -21,7 +22,8 @@ public sealed class CargoState(int capacity)
 
     public event Action? Changed;
 
-    public static int SpaceOf(ItemType type) => type == ItemType.DuffelBag ? 6 : 1;
+    /// <summary>Space one of these takes in a trunk. A duffel bag is bulky: 4 bricks' worth.</summary>
+    public static int SpaceOf(ItemType type) => type == ItemType.DuffelBag ? 4 : 1;
 
     public int SpaceUsed => _items.Sum(kv => kv.Value * SpaceOf(kv.Key)) + _bags.Count * SpaceOf(ItemType.DuffelBag);
     public int RoomFor(ItemType type) => (Capacity - SpaceUsed) / SpaceOf(type);
@@ -37,8 +39,10 @@ public sealed class CargoState(int capacity)
             return 0;
         if (t == ItemType.DuffelBag)
         {
+            // Bags in hand (or, with empty hands, the one on your back).
             int moved = 0;
-            while (moved < amount && RoomFor(ItemType.DuffelBag) > 0 && carry.TakeBag() is { } cash)
+            while (moved < amount && RoomFor(ItemType.DuffelBag) > 0
+                   && (carry.Type == ItemType.DuffelBag || carry.IsEmpty) && carry.TakeBag() is { } cash)
             {
                 _bags.Add(cash);
                 moved++;
@@ -54,6 +58,19 @@ public sealed class CargoState(int capacity)
         _items[t] = _items.GetValueOrDefault(t) + count;
         Changed?.Invoke();
         return count;
+    }
+
+    /// <summary>Puts the bag slung on your back into the trunk (hands can stay full). Returns 1 if it moved.</summary>
+    public int LoadBackBag(CarryState carry)
+    {
+        if (carry.BackBag is not { } cash || RoomFor(ItemType.DuffelBag) <= 0)
+            return 0;
+        // Take it off the back specifically: temporarily empty-handed bags come first in TakeBag,
+        // so read the back slot directly.
+        carry.TakeBackBag();
+        _bags.Add(cash);
+        Changed?.Invoke();
+        return 1;
     }
 
     /// <summary>How much cash could still go into the trunk as new duffel bags.</summary>

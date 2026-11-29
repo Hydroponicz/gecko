@@ -50,28 +50,43 @@ public partial class TrunkView : Node3D, IInteractable
         var carry = who.Carry;
         var options = new List<InteractOption>();
 
-        var carried = carry.Type ?? (carry.BackBag != null ? ItemType.DuffelBag : (ItemType?)null);
-        if (carried is { } carriedType)
+        // Load: what's in your hands, and the bag on your back - separately, so you can put both in.
+        if (carry.Type is { } inHands)
         {
-            var carriedLabel = carry.Type == null ? "the bag on your back" : Items.Get(carriedType).Name;
-            int room = cargo.RoomFor(carriedType);
-            options.Add(new InteractOption($"Load {carriedLabel}", room > 0,
-                room > 0 ? $"room for {room}" : "trunk full",
+            int room = cargo.RoomFor(inHands);
+            string label = inHands == ItemType.DuffelBag ? "Load the bags in your hands" : $"Load {Items.Get(inHands).Name}";
+            options.Add(new InteractOption(label, room > 0, room > 0 ? $"room for {room}" : "no room",
                 units => cargo.LoadFrom(carry, units)));
         }
-        else
+        if (carry.BackBag is { } backCash)
         {
-            options.Add(new InteractOption("Load", false, "nothing in hand", _ => 0));
+            bool room = cargo.RoomFor(ItemType.DuffelBag) > 0;
+            options.Add(new InteractOption("Load the bag on your back", room,
+                room ? Money.Format(backCash) : "no room (a bag takes 4 spaces)",
+                _ => cargo.LoadBackBag(carry)));
         }
+        if (carry.Type == null && carry.BackBag == null)
+            options.Add(new InteractOption("Load", false, "nothing to put in", _ => 0));
 
-        // One "Take" option per stored kind of thing (bags first), up to the menu size.
-        var stored = new List<ItemType>();
+        // Take out: one entry per kind of thing stored (scales to weapons etc. later).
+        int kinds = (cargo.Bags.Count > 0 ? 1 : 0) + cargo.Items.Count;
+        options.Add(InteractOption.Menu("Take out...", kinds == 0 ? "trunk is empty" : $"{kinds} kind(s) of thing",
+            () => TakeOptions(cargo, carry), enabled: kinds > 0));
+        return options;
+    }
+
+    private static IReadOnlyList<InteractOption> TakeOptions(CargoState cargo, CarryState carry)
+    {
+        var options = new List<InteractOption>();
         if (cargo.Bags.Count > 0)
-            stored.Add(ItemType.DuffelBag);
-        stored.AddRange(cargo.Items.Keys.OrderBy(t => t));
-        foreach (var type in stored.Take(3))
         {
-            int have = type == ItemType.DuffelBag ? cargo.Bags.Count : cargo.Items[type];
+            bool canTake = carry.CanTakeBag;
+            options.Add(new InteractOption("Take a duffel bag", canTake,
+                canTake ? $"{cargo.Bags.Count} bag(s), {Money.Format(cargo.BagCash)}" : "no room for another bag",
+                units => cargo.UnloadTo(carry, ItemType.DuffelBag, units)));
+        }
+        foreach (var (type, have) in cargo.Items.OrderBy(kv => kv.Key))
+        {
             bool canTake = carry.RoomFor(type) > 0;
             options.Add(new InteractOption($"Take {Items.Get(type).Name}", canTake,
                 canTake ? $"{have} in trunk" : "hands full",

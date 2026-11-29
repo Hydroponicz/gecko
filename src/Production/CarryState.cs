@@ -167,6 +167,16 @@ public sealed class CarryState
         return true;
     }
 
+    /// <summary>Takes the bag off your back (leaves your hands alone). Returns its cash, or null if none.</summary>
+    public int? TakeBackBag()
+    {
+        if (BackBag is not { } back)
+            return null;
+        BackBag = null;
+        Changed?.Invoke();
+        return back;
+    }
+
     /// <summary>Puts down one duffel bag (hand bags first, then the back bag). Returns its cash, or null if none.</summary>
     public int? TakeBag()
     {

@@ -15,7 +15,8 @@ public partial class VehicleNode : VehicleBody3D
     [ExportGroup("Vehicle")]
     [Export] public string DisplayName { get; set; } = "Sedan";
     [Export] public Color PaintColor { get; set; } = new(0.45f, 0.12f, 0.1f); // faded maroon
-    [Export] public int TrunkCapacity { get; set; } = 20;
+    /// <summary>Trunk space: bricks take 1, duffel bags 4. 24 = 20 bricks + 1 bag, or 12 bricks + 3 bags, or 6 bags.</summary>
+    [Export] public int TrunkCapacity { get; set; } = 24;
 
     [ExportGroup("Handling")]
     /// <summary>Engine force per driven wheel (Godot applies it to each of the 4 wheels).

@@ -25,9 +25,12 @@ Status: **5a done**, 5b in progress.
 - Exit by the driver's door, else other side, else behind.
 
 ### Trunk (general container, weapon-ready)
-- Space-based: most items 1, duffel bag 6. Sedan: 20 space (20 bricks, or 3 bags + 2 bricks).
+- Space-based, any mix of things: most items 1, duffel bag 4. Sedan: 24 space
+  (20 bricks + 1 bag, 12 bricks + 3 bags, or 6 bags).
 - Stand behind the car and press Triangle / Y / F to **open the trunk** (lid swings up); only an open
-  trunk can be targeted. Then: Load what you carry / Take each stored kind (tap 1, hold all).
+  trunk can be targeted. Then: "Load <what's in your hands>" and "Load the bag on your back" (separately,
+  so you can put both in), and a "Take out..." sub-menu listing each kind of thing stored (tap 1, hold all).
+  Sub-menus show 3 entries + Back for now; paging comes when more kinds exist (weapons).
 - Cargo is visible on the rear deck. Weapons will be storable here once combat exists.
 
 ### Targeting from a vehicle
