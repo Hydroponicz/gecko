@@ -18,6 +18,8 @@ public partial class SalesDirector : Node3D
     private SalesState _sales = null!;
     private readonly Dictionary<Deal, ContactView> _contacts = new();
     private readonly Dictionary<Deal, MeshInstance3D> _markers = new();
+    private const float BeamBottom = 2.6f;
+    private const float BeamHeight = 57f;
 
     public override void _Ready()
     {
@@ -36,6 +38,12 @@ public partial class SalesDirector : Node3D
     public override void _Process(double delta)
     {
         _sales.Tick(ClockNode.Clock.TotalMinutes);
+        // Safety net: every open meeting must have its contact standing there.
+        foreach (var deal in _sales.ActiveDeals)
+        {
+            if (deal.Phase == DealPhase.Open && !_contacts.ContainsKey(deal))
+                SpawnContact(deal);
+        }
         UpdateMarkers();
         GameHud.Instance.SetObjective(ObjectiveText());
     }
@@ -49,8 +57,9 @@ public partial class SalesDirector : Node3D
                 GameHud.Instance.Notify(
                     $"{contact.Name}: \"{deal.Spot.Name}. Be there between {Clock(deal.WindowStart)} and {Clock(deal.WindowEnd)}.\"");
                 break;
-            case DealPhase.Open when !_contacts.ContainsKey(deal):
-                SpawnContact(deal);
+            case DealPhase.Open:
+                if (!_contacts.ContainsKey(deal))
+                    SpawnContact(deal);
                 GameHud.Instance.Notify($"{contact.Name} is waiting: {deal.Spot.Name}");
                 break;
             case DealPhase.Done:
@@ -73,6 +82,7 @@ public partial class SalesDirector : Node3D
         view.GlobalPosition = deal.Spot.Position;
         view.Setup(deal, _sales);
         _contacts[deal] = view;
+        GD.Print($"[Sales] {deal.Contact.Name} arrived at {deal.Spot.Name} {deal.Spot.Position}");
         view.TreeExited += () => _contacts.Remove(deal);
     }
 
@@ -90,16 +100,17 @@ public partial class SalesDirector : Node3D
             {
                 beam = new MeshInstance3D
                 {
-                    Mesh = new CylinderMesh { TopRadius = 0.6f, BottomRadius = 0.6f, Height = 60f },
+                    // Starts above head height, so it never hides the contact standing under it.
+                    Mesh = new CylinderMesh { TopRadius = 0.35f, BottomRadius = 0.35f, Height = BeamHeight },
                     CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
                 };
                 AddChild(beam);
-                beam.GlobalPosition = deal.Spot.Position + Vector3.Up * 30f;
+                beam.GlobalPosition = deal.Spot.Position + Vector3.Up * (BeamBottom + BeamHeight / 2f);
                 _markers[deal] = beam;
             }
             beam.MaterialOverride = new StandardMaterial3D
             {
-                AlbedoColor = deal.Phase == DealPhase.Open ? new Color(0.3f, 1f, 0.4f, 0.25f) : new Color(1f, 0.75f, 0.2f, 0.2f),
+                AlbedoColor = deal.Phase == DealPhase.Open ? new Color(0.3f, 1f, 0.4f, 0.18f) : new Color(1f, 0.75f, 0.2f, 0.15f),
                 Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
                 ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
             };
