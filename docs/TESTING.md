@@ -148,5 +148,6 @@ Debug helpers: "Put bricks in the car's trunk" (5 / 20), "Give 5" Counterfeit Br
 - [ ] Full wallet + bricks in hand: the cash goes into a bag slung on your back while you keep holding bricks.
 - [ ] More cash than you can carry: the rest is put down as duffel bags on the ground; L2 a bag to pick it up.
 - [ ] Tommy buys max 5 per deal; after 8 total he's unavailable for 2 game days (phone shows until when).
-- [ ] Pier 9 Freight: needs 10+ bricks (so trunk), pays less per brick, never on cooldown.
+- [ ] Pier 9 Freight: needs 10+ bricks (so trunk), pays less per brick, never on cooldown. Car within ~12 m of the dock.
+- [ ] Pressing a greyed-out option shows why (e.g. "needs 10+") and buzzes the controller.
 - [ ] Miss a window: "got tired of waiting"; contacts walk away / disappear only once you're out of view.

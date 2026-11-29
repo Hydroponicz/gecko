@@ -56,7 +56,7 @@ public partial class DebugMenu : CanvasLayer
     {
         var items = Items.Production;
         int[] cashAmounts = [500, 1_000, 5_000, 15_000, 35_000];
-        int[] brickAmounts = [5, 20];
+        int[] brickAmounts = [20, 10, 5]; // 20 first: enough for a distributor (needs 10+)
         int brickIndex = 0;
         int cashIndex = 1;
 

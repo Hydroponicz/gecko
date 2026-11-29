@@ -424,8 +424,15 @@ public partial class PlayerInteraction : Node
             return;
         var menu = CurrentMenu();
         var options = menu();
-        if (slot >= options.Count || !options[slot].Enabled)
+        if (slot >= options.Count)
             return;
+        if (!options[slot].Enabled)
+        {
+            // Say why instead of silently doing nothing.
+            GameHud.Instance.Notify($"Can't {options[slot].Label.ToLowerInvariant()}: {options[slot].Detail}");
+            Gamepad.Instance.Rumble(0.4f, 0.2f, 0.12f);
+            return;
+        }
 
         // Sub-menu navigation happens instantly, no walking over.
         if (_menuStack.Count > 0 && slot == options.Count - 1 && options[slot].Label == "Back")
