@@ -20,7 +20,15 @@ namespace Gecko.Actors;
 public partial class PlayerInteraction : Node
 {
     private const float MaxReach = 1.6f; // metres from the spot where you would stand to use it
-    private const float LoseReach = 2.5f; // a locked target is dropped beyond this
+    private const float LoseReach = 2.5f; // a locked target is dropped beyond this (on foot)
+    private const float VehicleExtraReach = 2.5f; // from a car you reach further (you're sitting inside it)
+
+    /// <summary>How close something must be to target it right now.</summary>
+    private float CurrentReach => _player.Vehicle != null ? MaxReach + VehicleExtraReach : MaxReach;
+
+    /// <summary>A locked target is kept until it's this far away (always more than <see cref="CurrentReach"/>,
+    /// otherwise a target could be picked and dropped every frame, cancelling held buttons).</summary>
+    private float CurrentLoseReach => _player.Vehicle != null ? MaxReach + VehicleExtraReach + 1.5f : LoseReach;
     private const float HoldTime = 0.45f;
 
     private Player _player = null!;
@@ -366,7 +374,7 @@ public partial class PlayerInteraction : Node
             SetTarget(null);
             return;
         }
-        if (_target != null && (!_target.IsAvailable || DistanceTo(_target) > LoseReach))
+        if (_target != null && (!_target.IsAvailable || DistanceTo(_target) > CurrentLoseReach))
             SetTarget(null);
         if (_target == null)
             SetTarget(FindTarget()); // keeps looking while held, until something is in reach
@@ -613,7 +621,7 @@ public partial class PlayerInteraction : Node
             if (!candidate.IsAvailable || (inVehicle && candidate.RequiresApproach))
                 return;
             float distance = DistanceTo(candidate);
-            if (distance <= (inVehicle ? MaxReach + 2.5f : MaxReach) && distance < bestDistance)
+            if (distance <= CurrentReach && distance < bestDistance)
             {
                 bestDistance = distance;
                 best = candidate;
