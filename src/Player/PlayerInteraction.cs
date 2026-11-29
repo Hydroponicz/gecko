@@ -92,36 +92,34 @@ public partial class PlayerInteraction : Node
         _player.Wallet.Changed += (dirty, clean) => ShowMoney(dirty + clean);
     }
 
-    /// <summary>Items are carried in front. Duffel bags: 1st slung on the back, 2nd and 3rd in each hand.</summary>
+    /// <summary>
+    /// Items are carried in front. A duffel bag on your back is slung diagonally (and can be worn while
+    /// carrying items); bags in hand hang at your right and left side.
+    /// </summary>
     private void UpdateCarryVisuals()
     {
-        bool bags = Carry.Type == ItemType.DuffelBag;
-        ItemVisuals.BuildStack(_carryAnchor, bags ? null : Carry.Type, Carry.Count);
+        bool handBags = Carry.Type == ItemType.DuffelBag;
+        ItemVisuals.BuildStack(_carryAnchor, handBags ? null : Carry.Type, Carry.Count);
 
         foreach (var child in _bagAnchor.GetChildren())
             child.QueueFree();
-        if (!bags)
-            return;
         // Positions are relative to BagAnchor (just behind the player at waist height).
+        if (Carry.BackBag != null)
+        {
+            var back = ItemVisuals.Create(ItemType.DuffelBag);
+            back.Position = new Vector3(0f, 0.35f, 0.08f);
+            back.Rotation = new Vector3(0f, 0f, Mathf.DegToRad(-30f));
+            _bagAnchor.AddChild(back);
+            _bagAnchor.AddChild(MakeSling());
+        }
+        if (!handBags)
+            return;
         for (int i = 0; i < Carry.Count; i++)
         {
             var bag = ItemVisuals.Create(ItemType.DuffelBag);
-            switch (i)
-            {
-                case 0: // on the back, slung diagonally
-                    bag.Position = new Vector3(0f, 0.35f, 0.08f);
-                    bag.Rotation = new Vector3(0f, 0f, Mathf.DegToRad(-30f));
-                    _bagAnchor.AddChild(MakeSling());
-                    break;
-                case 1: // right hand, hanging at the side
-                    bag.Position = new Vector3(0.5f, -0.4f, -0.42f);
-                    bag.Rotation = new Vector3(0f, Mathf.Pi / 2f, 0f);
-                    break;
-                default: // left hand
-                    bag.Position = new Vector3(-0.5f, -0.4f, -0.42f);
-                    bag.Rotation = new Vector3(0f, Mathf.Pi / 2f, 0f);
-                    break;
-            }
+            float side = i == 0 ? 0.5f : -0.5f; // right hand, then left
+            bag.Position = new Vector3(side, -0.4f, -0.42f);
+            bag.Rotation = new Vector3(0f, Mathf.Pi / 2f, 0f);
             _bagAnchor.AddChild(bag);
         }
     }
@@ -145,7 +143,7 @@ public partial class PlayerInteraction : Node
             Money.Format(_player.Wallet.Dirty),
             $"Bank  {Money.Format(_player.Wallet.Clean)}",
         };
-        if (Carry.Type == ItemType.DuffelBag)
+        if (Carry.BagCount > 0)
             lines.Add($"Bags  {Money.Format(Carry.TotalBagCash)}");
         if (change != 0)
             lines.Add(change > 0 ? $"+{Money.Format(change)}" : Money.Format(change));
@@ -529,13 +527,13 @@ public partial class PlayerInteraction : Node
 
     private void UpdateHud()
     {
-        string carrying = Carry.Type switch
-        {
-            null => "",
-            ItemType.DuffelBag => $"Carrying: {Carry.Count} duffel bag(s), {Money.Format(Carry.TotalBagCash)}" +
-                                  (Carry.IsEncumbered ? "  (weighed down)" : ""),
-            { } type => $"Carrying: {Items.Get(type).Name} x{Carry.Count}",
-        };
+        var carryingParts = new List<string>();
+        if (Carry.Type is { } handType && handType != ItemType.DuffelBag)
+            carryingParts.Add($"{Items.Get(handType).Name} x{Carry.Count}");
+        if (Carry.BagCount > 0)
+            carryingParts.Add($"{Carry.BagCount} duffel bag(s), {Money.Format(Carry.TotalBagCash)}"
+                              + (Carry.IsEncumbered ? " (weighed down)" : ""));
+        string carrying = carryingParts.Count > 0 ? "Carrying: " + string.Join(" + ", carryingParts) : "";
 
         if (_target != null)
         {

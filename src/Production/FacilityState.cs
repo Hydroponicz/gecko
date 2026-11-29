@@ -210,8 +210,8 @@ public sealed partial class FacilityState
     public int UnpackBags(CarryState carry, int units)
     {
         int moved = 0;
-        for (int i = 0; i < units && carry.Type == ItemType.DuffelBag; i++)
-            moved += carry.TakeBag();
+        for (int i = 0; i < units && carry.BagCount > 0; i++)
+            moved += carry.TakeBag() ?? 0;
         Stash.DirtyCash += moved;
         return moved;
     }

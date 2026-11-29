@@ -50,10 +50,12 @@ public partial class TrunkView : Node3D, IInteractable
         var carry = who.Carry;
         var options = new List<InteractOption>();
 
-        if (carry.Type is { } carried)
+        var carried = carry.Type ?? (carry.BackBag != null ? ItemType.DuffelBag : (ItemType?)null);
+        if (carried is { } carriedType)
         {
-            int room = cargo.RoomFor(carried);
-            options.Add(new InteractOption($"Load {Items.Get(carried).Name}", room > 0,
+            var carriedLabel = carry.Type == null ? "the bag on your back" : Items.Get(carriedType).Name;
+            int room = cargo.RoomFor(carriedType);
+            options.Add(new InteractOption($"Load {carriedLabel}", room > 0,
                 room > 0 ? $"room for {room}" : "trunk full",
                 units => cargo.LoadFrom(carry, units)));
         }
@@ -70,9 +72,7 @@ public partial class TrunkView : Node3D, IInteractable
         foreach (var type in stored.Take(3))
         {
             int have = type == ItemType.DuffelBag ? cargo.Bags.Count : cargo.Items[type];
-            bool canTake = type == ItemType.DuffelBag
-                ? (carry.IsEmpty || carry.Type == ItemType.DuffelBag) && carry.Count < Items.Get(type).MaxCarry
-                : carry.RoomFor(type) > 0;
+            bool canTake = carry.RoomFor(type) > 0;
             options.Add(new InteractOption($"Take {Items.Get(type).Name}", canTake,
                 canTake ? $"{have} in trunk" : "hands full",
                 units => cargo.UnloadTo(carry, type, units)));

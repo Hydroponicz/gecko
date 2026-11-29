@@ -143,6 +143,8 @@ Debug helpers: "Put bricks in the car's trunk" (5 / 20), "Give 5" Counterfeit Br
 - [ ] L2 on Tommy: "Sell bricks you're carrying" (tap 1, hold all) and "Sell from the Sedan's trunk" (car parked nearby).
 - [ ] From the driver's seat: D-pad up targets Tommy, sell from the trunk without getting out.
 - [ ] Cash: wallet fills first, the rest becomes duffel bags (in the trunk when selling from the car).
+- [ ] Full wallet + bricks in hand: the cash goes into a bag slung on your back while you keep holding bricks.
+- [ ] More cash than you can carry: the rest is put down as duffel bags on the ground; L2 a bag to pick it up.
 - [ ] Tommy buys max 5 per deal; after 8 total he's unavailable for 2 game days (phone shows until when).
 - [ ] Pier 9 Freight: needs 10+ bricks (so trunk), pays less per brick, never on cooldown.
 - [ ] Miss a window: "got tired of waiting"; contacts walk away / disappear only once you're out of view.

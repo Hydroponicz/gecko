@@ -26,24 +26,32 @@ public sealed class CargoState(int capacity)
     public int SpaceUsed => _items.Sum(kv => kv.Value * SpaceOf(kv.Key)) + _bags.Count * SpaceOf(ItemType.DuffelBag);
     public int RoomFor(ItemType type) => (Capacity - SpaceUsed) / SpaceOf(type);
 
-    /// <summary>Puts carried items (or bags) into the trunk. Returns how many moved.</summary>
+    /// <summary>
+    /// Puts carried things into the trunk: what's in your hands, or (hands empty) the bag on your back.
+    /// Returns how many moved.
+    /// </summary>
     public int LoadFrom(CarryState carry, int amount)
     {
-        if (carry.Type is not { } type)
+        var type = carry.Type ?? (carry.BackBag != null ? ItemType.DuffelBag : (ItemType?)null);
+        if (type is not { } t)
             return 0;
-        int count = Math.Min(Math.Min(amount, carry.Count), RoomFor(type));
+        if (t == ItemType.DuffelBag)
+        {
+            int moved = 0;
+            while (moved < amount && RoomFor(ItemType.DuffelBag) > 0 && carry.TakeBag() is { } cash)
+            {
+                _bags.Add(cash);
+                moved++;
+            }
+            if (moved > 0)
+                Changed?.Invoke();
+            return moved;
+        }
+        int count = Math.Min(Math.Min(amount, carry.Count), RoomFor(t));
         if (count <= 0)
             return 0;
-        if (type == ItemType.DuffelBag)
-        {
-            for (int i = 0; i < count; i++)
-                _bags.Add(carry.TakeBag());
-        }
-        else
-        {
-            carry.Remove(count);
-            _items[type] = _items.GetValueOrDefault(type) + count;
-        }
+        carry.Remove(count);
+        _items[t] = _items.GetValueOrDefault(t) + count;
         Changed?.Invoke();
         return count;
     }

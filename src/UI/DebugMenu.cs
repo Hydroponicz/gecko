@@ -99,7 +99,7 @@ public partial class DebugMenu : CanvasLayer
         _entries.Add(new Entry(() => "Drop what you're carrying", () =>
         {
             if (PlayerCarry() is { } carry)
-                carry.Remove(carry.Count);
+                carry.Clear();
             _lastMessage = "Hands empty";
         }));
         _entries.Add(new Entry(() => "Refill Stash (+30 Paper, +30 Ink)", () =>
@@ -206,7 +206,7 @@ public partial class DebugMenu : CanvasLayer
     {
         if (PlayerCarry() is not { } carry)
             return;
-        carry.Remove(carry.Count); // one item type at a time
+        carry.Remove(carry.Count); // one item type in the hands at a time
         carry.Add(type, amount);
         _lastMessage = $"Gave {amount} {Items.Get(type).Name}";
     }

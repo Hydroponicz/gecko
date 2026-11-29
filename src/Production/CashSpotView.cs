@@ -85,9 +85,8 @@ public partial class CashSpotView : StaticBody3D, IInteractable
         var state = _facility.State;
         var wallet = who.Wallet;
         var carry = who.Carry;
-        bool handsFreeForBags = carry.IsEmpty || carry.Type == ItemType.DuffelBag;
-        bool bagRoom = handsFreeForBags && carry.AddCashToBagsRoom() > 0;
-        int bags = carry.Type == ItemType.DuffelBag ? carry.Count : 0;
+        bool bagRoom = carry.AddCashToBagsRoom() > 0;
+        int bags = carry.BagCount;
 
         return
         [
@@ -98,7 +97,7 @@ public partial class CashSpotView : StaticBody3D, IInteractable
                 Stash.DirtyCash == 0 ? "no cash here" : wallet.DirtyRoom == 0 ? "wallet full" : $"wallet room {Money.Format(wallet.DirtyRoom)}",
                 units => state.WithdrawCash(wallet, units)),
             new InteractOption("Pack duffel bag", Stash.DirtyCash > 0 && bagRoom,
-                Stash.DirtyCash == 0 ? "no cash here" : !handsFreeForBags ? "hands full" : !bagRoom ? "carrying 3 full bags" : $"up to {Money.Format(Money.BagCapacity)} a bag",
+                Stash.DirtyCash == 0 ? "no cash here" : !bagRoom ? "no room for another bag" : $"up to {Money.Format(Money.BagCapacity)} a bag",
                 units => state.PackBags(carry, units)),
             new InteractOption("Unpack duffel bags", bags > 0,
                 bags > 0 ? $"{bags} bag(s), {Money.Format(carry.TotalBagCash)}" : "no bags on you",

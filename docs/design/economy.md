@@ -17,7 +17,10 @@ many ways to make money, each with its own margins and risks.
 - **Big amounts are physical:**
   - At a property, dirty cash sits on the **cash table** next to the Stash as visible **$1,000 stacks**.
   - It moves around in **duffel bags** (up to **$10,000** each). You carry up to **3 bags**:
-    the 1st slung on your back, the 2nd and 3rd in each hand.
+    one slung on your back (**worn even while your hands carry items**, e.g. bricks), plus one in each hand
+    (only with otherwise empty hands).
+  - Cash you can't carry (wallet, back bag and hands full) is put down as **duffel bags on the ground**;
+    target a bag to pick it up, or load it into a trunk.
   - Carrying 3 bags weighs you down: no sprinting, no jumping, and (once weapons exist) no shooting.
   - Bags can go in vehicles (vehicles step).
 - If you receive more than your wallet holds (robbery, sale), the rest goes into duffel bags you carry.

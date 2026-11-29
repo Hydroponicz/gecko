@@ -179,17 +179,22 @@ public sealed class SalesState(IReadOnlyList<Contact> contacts, Random? random =
     private double Lerp(double min, double max) => min + _random.NextDouble() * (max - min);
 }
 
-/// <summary>Where sale money goes: wallet first, then duffel bags in the trunk (if selling from a car), then bags in your hands.</summary>
+/// <summary>
+/// Where sale money goes: wallet first, then duffel bags in the trunk (if selling from a car), then the bag
+/// on your back / bags in your hands. Anything left is dropped as bags on the ground.
+/// </summary>
 public static class Payment
 {
     public static int Room(Wallet wallet, CarryState hands, CargoState? trunk) =>
         wallet.DirtyRoom + (trunk?.CashRoom ?? 0) + hands.AddCashToBagsRoom();
 
-    public static void Pay(int amount, Wallet wallet, CarryState hands, CargoState? trunk)
+    /// <summary>Pays out; returns what didn't fit anywhere (the caller drops it as bags on the ground).</summary>
+    public static int Pay(int amount, Wallet wallet, CarryState hands, CargoState? trunk)
     {
         int rest = amount - wallet.AddDirty(amount);
         if (trunk != null)
             rest -= trunk.AddCash(rest);
-        hands.AddCashToBags(rest);
+        rest -= hands.AddCashToBags(rest);
+        return rest;
     }
 }

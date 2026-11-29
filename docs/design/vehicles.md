@@ -50,8 +50,8 @@ Status: **5a done**, 5b in progress.
 - At the spot: target the contact (L2 on foot, or D-pad up from your car):
   - **Sell bricks you're carrying** (tap = minimum, hold = as many as possible), or
   - **Sell from the car's trunk** (your car within ~12 m).
-- Paid in dirty cash: wallet first, then duffel bags into the trunk (trunk sales), then bags in your hands.
-  You can't sell more than you can physically take away.
+- Paid in dirty cash: wallet first, then duffel bags into the trunk (trunk sales), then the bag on your back
+  and bags in your hands; anything left over is put down as duffel bags on the ground (pick them up).
 - Contacts leave after the deal (or when the window ends) once you're 30 m away, so they never vanish in view.
 
 | Contact | Type | Per deal | Price | Limit |

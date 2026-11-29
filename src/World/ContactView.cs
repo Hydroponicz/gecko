@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Gecko.Actors;
 using Gecko.Economy;
 using Gecko.Production;
+using Gecko.UI;
 using Gecko.Vehicles;
 using Godot;
 
@@ -109,27 +110,26 @@ public partial class ContactView : AnimatableBody3D, IInteractable
 
         // From your hands.
         int inHands = who.Carry.Type == ItemType.CounterfeitBrick ? who.Carry.Count : 0;
-        int handMax = MaxFromHands(who, inHands);
+        int handMax = System.Math.Min(_deal.Remaining, inHands);
         string handDetail = inHands == 0 ? "no bricks in hand"
             : inHands < _deal.MinimumSale ? $"needs {_deal.MinimumSale}+ - use your trunk"
-            : handMax < _deal.MinimumSale ? "no room for the cash"
             : $"up to {handMax} x {Money.Format(contact.PricePerBrick)}";
         options.Add(new InteractOption("Sell bricks you're carrying", handMax >= _deal.MinimumSale, handDetail, units =>
         {
-            int max = MaxFromHands(who, who.Carry.Type == ItemType.CounterfeitBrick ? who.Carry.Count : 0);
+            int have = who.Carry.Type == ItemType.CounterfeitBrick ? who.Carry.Count : 0;
+            int max = System.Math.Min(_deal.Remaining, have);
             int count = units == 1 ? _deal.MinimumSale : max;
             return _sales.Sell(_deal, System.Math.Min(count, max), SalesService.Now(),
-                n => who.Carry.Remove(n), cash => Payment.Pay(cash, who.Wallet, who.Carry, null));
+                n => who.Carry.Remove(n), cash => PayOrDrop(cash, who, null));
         }));
 
         // From the trunk of your car parked nearby (or the one you're sitting in).
         var car = NearbyCar();
         int inTrunk = car?.Cargo.Items.GetValueOrDefault(ItemType.CounterfeitBrick) ?? 0;
-        int trunkMax = car == null ? 0
-            : SalesState.MaxSellable(_deal, inTrunk, Payment.Room(who.Wallet, who.Carry, car.Cargo));
+        int trunkMax = car == null ? 0 : System.Math.Min(_deal.Remaining, inTrunk);
         string trunkDetail = car == null ? "no car parked nearby"
             : inTrunk == 0 ? "no bricks in the trunk"
-            : trunkMax < _deal.MinimumSale ? (inTrunk < _deal.MinimumSale ? $"needs {_deal.MinimumSale}+" : "no room for the cash")
+            : trunkMax < _deal.MinimumSale ? $"needs {_deal.MinimumSale}+"
             : $"up to {trunkMax} x {Money.Format(contact.PricePerBrick)}";
         options.Add(new InteractOption($"Sell from the {car?.DisplayName ?? "car"}'s trunk", trunkMax >= _deal.MinimumSale,
             trunkDetail, units =>
@@ -137,28 +137,25 @@ public partial class ContactView : AnimatableBody3D, IInteractable
                 if (NearbyCar() is not { } c)
                     return 0;
                 int have = c.Cargo.Items.GetValueOrDefault(ItemType.CounterfeitBrick);
-                int max = SalesState.MaxSellable(_deal, have, Payment.Room(who.Wallet, who.Carry, c.Cargo));
+                int max = System.Math.Min(_deal.Remaining, have);
                 int count = units == 1 ? _deal.MinimumSale : max;
                 return _sales.Sell(_deal, System.Math.Min(count, max), SalesService.Now(),
                     n => c.Cargo.TakeItems(ItemType.CounterfeitBrick, n),
-                    cash => Payment.Pay(cash, who.Wallet, who.Carry, c.Cargo));
+                    cash => PayOrDrop(cash, who, c.Cargo));
             }));
         return options;
     }
 
-    /// <summary>
-    /// Most bricks you can sell from your hands so the cash still fits: wallet room, plus duffel-bag room
-    /// only if your hands end up empty (you can't hold bricks and bags at once).
-    /// </summary>
-    private int MaxFromHands(Interactor who, int inHands)
+    /// <summary>Pays you; whatever you can't carry is put down as duffel bags on the ground next to you.</summary>
+    private void PayOrDrop(int cash, Interactor who, Gecko.Vehicles.CargoState? trunk)
     {
-        for (int n = System.Math.Min(_deal.Remaining, inHands); n >= 1; n--)
-        {
-            int room = who.Wallet.DirtyRoom + (n == inHands ? 3 * Money.BagCapacity : 0);
-            if (n * _deal.Contact.PricePerBrick <= room)
-                return n;
-        }
-        return 0;
+        int leftover = Payment.Pay(cash, who.Wallet, who.Carry, trunk);
+        if (leftover <= 0 || GetTree().GetFirstNodeInGroup(Player.Group) is not Node3D player)
+            return;
+        // Between you and the contact, on the ground.
+        var spot = player.GlobalPosition.Lerp(GlobalPosition, 0.5f);
+        DroppedBag.Drop(this, spot, leftover);
+        GameHud.Instance.Notify($"{_deal.Contact.Name} puts down {Money.Format(leftover)} in duffel bags. Pick them up.");
     }
 
     /// <summary>The closest car parked near the meeting (or the one the player is in).</summary>
