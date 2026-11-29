@@ -188,6 +188,15 @@ public partial class PlayerInteraction : Node
             return;
         }
 
+        // Draw / holster weapons (on foot, not while building or in a menu).
+        if (_player.Vehicle == null && !_buildMode.Active && !DebugMenu.IsOpen && _target == null)
+        {
+            if (Input.IsActionJustPressed(Actions.WeaponNext))
+                _player.Weapons.Cycle(1, Carry);
+            if (Input.IsActionJustPressed(Actions.WeaponPrev))
+                _player.Weapons.Cycle(-1, Carry);
+        }
+
         UpdateTarget();
         // RDR2-style: the camera locks onto (and follows) whatever you're targeting.
         var lookAt = _target?.InteractPosition;
@@ -549,6 +558,8 @@ public partial class PlayerInteraction : Node
             carryingParts.Add($"{Carry.BagCount} duffel bag(s), {Money.Format(Carry.TotalBagCash)}"
                               + (Carry.IsEncumbered ? " (weighed down)" : ""));
         string carrying = carryingParts.Count > 0 ? "Carrying: " + string.Join(" + ", carryingParts) : "";
+        if (_player.Weapons.Drawn is { } drawn)
+            carrying = (carrying.Length > 0 ? carrying + "\n" : "") + $"Weapon: {drawn.Label}";
 
         if (_target != null)
         {

@@ -62,6 +62,12 @@ public partial class SalesDirector : Node3D
                     SpawnContact(deal);
                 GameHud.Instance.Notify($"{contact.Name} is waiting: {deal.Spot.Name}");
                 break;
+            case DealPhase.Done when contact.Kind == ContactKind.ArmsDealer:
+                GameHud.Instance.Notify($"{contact.Name} packs up and leaves.");
+                break;
+            case DealPhase.Missed when contact.Kind == ContactKind.ArmsDealer:
+                GameHud.Instance.Notify($"{contact.Name} waited long enough and left.");
+                break;
             case DealPhase.Done:
                 GameHud.Instance.Notify($"Deal done with {contact.Name}: {deal.BricksSold} brick(s) for " +
                                         $"{Money.Format(deal.BricksSold * contact.PricePerBrick)}" +

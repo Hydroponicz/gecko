@@ -7,5 +7,10 @@ public partial class ClockNode : Node
 {
     public static GameClock Clock { get; } = new();
 
-    public override void _Process(double delta) => Clock.Advance(delta);
+    public override void _Process(double delta)
+    {
+        double before = Clock.TotalMinutes;
+        Clock.Advance(delta);
+        Gecko.Crime.Heat.Current.Tick(Clock.TotalMinutes - before); // heat cools off with game time
+    }
 }

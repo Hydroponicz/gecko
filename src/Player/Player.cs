@@ -17,6 +17,11 @@ public partial class Player : CharacterBody3D
     /// <summary>This player's money (wallet cash + bank).</summary>
     public Wallet Wallet { get; } = new(Money.StartingDirty);
 
+    /// <summary>Weapons carried (holstered) and the one drawn.</summary>
+    public Gecko.Crime.WeaponInventory Weapons { get; } = new();
+
+    private Node3D _handAnchor = null!;
+
     [ExportGroup("Movement")]
     [Export] public float WalkSpeed { get; set; } = 4f;
     [Export] public float SprintSpeed { get; set; } = 7.5f;
@@ -70,6 +75,31 @@ public partial class Player : CharacterBody3D
 
     private VehicleNode? _exitedVehicle;
     private float _exitGraceTimer;
+
+    /// <summary>Gray-box shape of the drawn weapon, held in the right hand.</summary>
+    private void UpdateWeaponVisual()
+    {
+        foreach (var child in _handAnchor.GetChildren())
+            child.QueueFree();
+        if (Weapons.Drawn is not { } weapon)
+            return;
+        var metal = new StandardMaterial3D { AlbedoColor = new Color(0.25f, 0.25f, 0.27f), Metallic = 0.6f, Roughness = 0.4f };
+        var wood = new StandardMaterial3D { AlbedoColor = new Color(0.5f, 0.35f, 0.2f) };
+        (Vector3 size, Vector3 offset, Material material) shape = weapon.Def.Type switch
+        {
+            Gecko.Crime.WeaponType.BowieKnife => (new Vector3(0.04f, 0.03f, 0.32f), new Vector3(0f, 0f, -0.16f), metal),
+            Gecko.Crime.WeaponType.BaseballBat => (new Vector3(0.07f, 0.07f, 0.85f), new Vector3(0f, 0.15f, -0.35f), wood),
+            Gecko.Crime.WeaponType.Pistol => (new Vector3(0.05f, 0.12f, 0.22f), new Vector3(0f, 0f, -0.12f), metal),
+            Gecko.Crime.WeaponType.PumpShotgun => (new Vector3(0.07f, 0.09f, 0.95f), new Vector3(-0.15f, 0.05f, -0.35f), wood),
+            _ => (new Vector3(0.06f, 0.08f, 1.05f), new Vector3(-0.15f, 0.05f, -0.4f), wood),
+        };
+        _handAnchor.AddChild(new MeshInstance3D
+        {
+            Mesh = new BoxMesh { Size = shape.size },
+            MaterialOverride = shape.material,
+            Position = shape.offset,
+        });
+    }
 
     /// <summary>The vehicle being driven, or null on foot.</summary>
     public VehicleNode? Vehicle { get; private set; }
@@ -160,6 +190,10 @@ public partial class Player : CharacterBody3D
         _camera = GetNode<Camera3D>("CameraYaw/CameraPitch/SpringArm3D/Camera3D");
 
         AddToGroup(Group);
+        _handAnchor = new Node3D { Name = "HandAnchor", Position = new Vector3(0.4f, 1.0f, -0.25f) };
+        _model.AddChild(_handAnchor);
+        Weapons.Changed += UpdateWeaponVisual;
+        _interaction.Carry.Changed += () => Weapons.CheckHands(_interaction.Carry);
         _gravity = (float)ProjectSettings.GetSetting("physics/3d/default_gravity");
         _springArm.AddExcludedObject(GetRid());
         _pitch.Rotation = _pitch.Rotation with { X = Mathf.DegToRad(StartPitchDegrees) };

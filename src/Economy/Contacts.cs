@@ -32,5 +32,12 @@ public static class Contacts
             [
                 new MeetingSpot("Pier 9 loading dock", new Vector3(69f, 0f, -30.5f)),
             ]),
+        new Contact("Mickey Guns", ContactKind.ArmsDealer, pricePerBrick: 0, minPerDeal: 0, maxPerDeal: 0,
+            limitBeforeCooldown: 0, cooldownMinutes: 0,
+            [
+                new MeetingSpot("Under the West Ave overpass", new Vector3(-29f, 0f, -20f)),
+                new MeetingSpot("The back lot off North Street", new Vector3(20f, 0f, -87f)),
+                new MeetingSpot("Behind the brownstones on South Street", new Vector3(30f, 0f, 33f)),
+            ]),
     ];
 }

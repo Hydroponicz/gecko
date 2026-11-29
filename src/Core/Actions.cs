@@ -51,6 +51,10 @@ public static class Actions
     /// <summary>Targeting from inside a vehicle (L2 is the brake there).</summary>
     public static readonly StringName VehicleTarget = "vehicle_target";
 
+    // Weapons: draw the next / previous one (holstered is part of the cycle)
+    public static readonly StringName WeaponNext = "weapon_next";
+    public static readonly StringName WeaponPrev = "weapon_prev";
+
     public static readonly StringName DebugMenu = "debug_menu";
     public static readonly StringName MenuUp = "menu_up";
     public static readonly StringName MenuDown = "menu_down";

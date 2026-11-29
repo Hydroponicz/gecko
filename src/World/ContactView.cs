@@ -34,6 +34,8 @@ public partial class ContactView : AnimatableBody3D, IInteractable
         get
         {
             var c = _deal.Contact;
+            if (c.Kind == ContactKind.ArmsDealer)
+                return "Unregistered guns at double the shop price. Cash only.";
             string limit = c.Kind == ContactKind.Distributor
                 ? $"Takes {c.MinPerDeal}-{c.MaxPerDeal}"
                 : $"Takes up to {_deal.Remaining} more";
@@ -49,7 +51,8 @@ public partial class ContactView : AnimatableBody3D, IInteractable
         bool distributor = deal.Contact.Kind == ContactKind.Distributor;
         _material = new StandardMaterial3D
         {
-            AlbedoColor = distributor ? new Color(0.25f, 0.3f, 0.4f) : new Color(0.15f, 0.35f, 0.2f),
+            AlbedoColor = deal.Contact.Kind == ContactKind.ArmsDealer ? new Color(0.35f, 0.15f, 0.15f)
+                : distributor ? new Color(0.25f, 0.3f, 0.4f) : new Color(0.15f, 0.35f, 0.2f),
         };
         AddChild(new MeshInstance3D
         {
@@ -104,6 +107,8 @@ public partial class ContactView : AnimatableBody3D, IInteractable
 
     public IReadOnlyList<InteractOption> GetOptions(Interactor who)
     {
+        if (_deal.Contact.Kind == ContactKind.ArmsDealer)
+            return ArmsDealerOptions(who);
         var contact = _deal.Contact;
         var options = new List<InteractOption>();
         double now = SalesService.Now();
@@ -143,6 +148,32 @@ public partial class ContactView : AnimatableBody3D, IInteractable
                     n => c.Cargo.TakeItems(ItemType.CounterfeitBrick, n),
                     cash => PayOrDrop(cash, who, c.Cargo));
             }));
+        return options;
+    }
+
+    /// <summary>Black market: unregistered guns at double the legit price, paid from your wallet (dirty cash).</summary>
+    private IReadOnlyList<InteractOption> ArmsDealerOptions(Interactor who)
+    {
+        var options = new List<InteractOption>();
+        if (GetTree().GetFirstNodeInGroup(Player.Group) is not Player player)
+            return options;
+        foreach (var gun in Gecko.Crime.Weapons.Guns)
+        {
+            int price = gun.BlackMarketPrice;
+            bool owned = player.Weapons.Owns(gun.Type);
+            bool affordable = who.Wallet.Dirty >= price;
+            options.Add(new InteractOption($"Buy a {gun.Name}", !owned && affordable,
+                owned ? "you already have one" : affordable ? $"{Money.Format(price)}, unregistered" : $"{Money.Format(price)} - not enough in your wallet",
+                _ =>
+                {
+                    if (player.Weapons.Owns(gun.Type) || !who.Wallet.SpendDirty(price))
+                        return 0;
+                    player.Weapons.Add(new Gecko.Crime.OwnedWeapon(gun, Registered: false));
+                    _deal.BricksSold++; // counts as "did business" so the meeting ends well
+                    GameHud.Instance.Notify($"{_deal.Contact.Name}: \"Pleasure. You didn't get it from me.\"");
+                    return 1;
+                }));
+        }
         return options;
     }
 

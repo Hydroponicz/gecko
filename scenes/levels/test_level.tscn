@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
 [ext_resource type="Script" path="res://src/Production/FacilityNode.cs" id="3_facility"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://src/World/CityBlockout.cs" id="5_city"]
 [ext_resource type="Script" path="res://src/Vehicles/VehicleNode.cs" id="6_vehicle"]
 [ext_resource type="Script" path="res://src/World/SalesDirector.cs" id="7_sales"]
+[ext_resource type="Script" path="res://src/World/StoreNode.cs" id="8_store"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
 
@@ -123,3 +124,14 @@ script = ExtResource("6_vehicle")
 
 [node name="SalesDirector" type="Node3D" parent="."]
 script = ExtResource("7_sales")
+
+[node name="HardwareStore" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 40, 0, -50)
+script = ExtResource("8_store")
+DisplayName = "Hardware"
+
+[node name="GunShop" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 39, 0, 8)
+script = ExtResource("8_store")
+Kind = 1
+DisplayName = "Guns & Ammo"

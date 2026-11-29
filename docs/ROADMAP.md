@@ -11,7 +11,10 @@ One testable slice at a time. Each slice is built on `preview`, tested, then mer
 5. ✅ **Vehicles & selling**
    - 5a ✅ drivable sedan, trunk, drive-in loading bay, in-car targeting, gray-box streets.
    - 5b ✅ arrange sales by phone, buyers and distributors, getting paid.
-6. **Robberies & street dealing** — starting-money sources.
+6. **Robberies & street dealing** — starting-money sources. See docs/design/crime.md.
+   - 6a part 1 ⏳ (built, awaiting test): weapons, hardware store, gun shop, black market, heat meter.
+   - 6a part 2: robberies (clerks, intimidation, hit/kill, witnesses, store closures).
+   - 6b: street dealing (marijuana, cocaine).
 7. **Police & heat**
 8. **Custom DualSense layer** — adaptive triggers, touchpad, HD haptics (USB), our code owns all controller output.
 9. **Combat** — guns, melee, player health.

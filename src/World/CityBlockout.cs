@@ -24,9 +24,9 @@ public partial class CityBlockout : Node3D
     private static readonly (Rect2 Area, float Height)[] Buildings =
     [
         (Rect(33, -86, 52, -60), 18f), (Rect(54, -86, 86, -66), 26f), (Rect(54, -62, 86, -44), 12f),
-        (Rect(33, -56, 52, -44), 9f),
+        // (33,-56)-(52,-44): hardware store lot
         (Rect(33, -28, 50, -6), 14f), (Rect(52, -28, 86, -14), 22f), (Rect(52, -10, 86, 18), 10f),
-        (Rect(33, -2, 48, 18), 16f),
+        // (33,-2)-(48,18): gun shop lot
         (Rect(-28, 34, 10, 60), 12f), (Rect(14, 34, 46, 66), 20f), (Rect(50, 34, 86, 60), 15f),
         (Rect(-86, -86, -44, -40), 24f), (Rect(-86, -34, -44, 18), 11f), (Rect(-86, 34, -44, 66), 17f),
         (Rect(-28, -86, 16, -50), 13f),

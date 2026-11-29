@@ -159,6 +159,28 @@ public partial class DebugMenu : CanvasLayer
             car.AngularVelocity = Vector3.Zero;
             _lastMessage = "Car moved next to you";
         }));
+        var allWeapons = new System.Collections.Generic.List<Gecko.Crime.WeaponDef>(Gecko.Crime.Weapons.All);
+        int weaponIndex = 0;
+        _entries.Add(new Entry(
+            () => $"Give weapon:  < {allWeapons[weaponIndex].Name} >",
+            () =>
+            {
+                if (GetTree().GetFirstNodeInGroup(Player.Group) is not Player player)
+                    return;
+                player.Weapons.Add(new Gecko.Crime.OwnedWeapon(allWeapons[weaponIndex], Registered: false));
+                _lastMessage = $"Gave {allWeapons[weaponIndex].Name} (unregistered). Wheel / D-pad left-right to draw.";
+            },
+            dir => weaponIndex = (weaponIndex + dir + allWeapons.Count) % allWeapons.Count));
+        _entries.Add(new Entry(() => "Give $1,000 clean money (bank)", () =>
+        {
+            if (GetTree().GetFirstNodeInGroup(Player.Group) is Player player)
+                player.Wallet.AddClean(1_000);
+            _lastMessage = "Added $1,000 to the bank";
+        }));
+        _entries.Add(new Entry(
+            () => $"Heat: {Mathf.RoundToInt(Gecko.Crime.Heat.Current.Value)}  < -20 / +20 >",
+            () => Gecko.Crime.Heat.Current.Set(0f),
+            dir => Gecko.Crime.Heat.Current.Set(Gecko.Crime.Heat.Current.Value + dir * 20f)));
         _entries.Add(new Entry(() => "Test lightbar + rumble", () =>
         {
             _colorIndex = (_colorIndex + 1) % TestColors.Length;

@@ -57,6 +57,10 @@ public partial class InputSetup : Node
         Bind(Actions.VehicleHandbrake, KeyEvent(Key.Space), ButtonEvent(JoyButton.X)); // Square
         Bind(Actions.VehicleTarget, MouseEvent(MouseButton.Right), ButtonEvent(JoyButton.DpadUp));
 
+        // Weapons (on foot, outside build mode)
+        Bind(Actions.WeaponNext, MouseEvent(MouseButton.WheelUp), ButtonEvent(JoyButton.DpadRight));
+        Bind(Actions.WeaponPrev, MouseEvent(MouseButton.WheelDown), ButtonEvent(JoyButton.DpadLeft));
+
         // Debug
         Bind(Actions.DebugMenu, KeyEvent(Key.F1), ButtonEvent(JoyButton.RightStick)); // R3
 

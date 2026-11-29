@@ -13,6 +13,8 @@ public enum ContactKind
     Buyer,
     /// <summary>Bulk deals, lower price, reliable; never on cooldown.</summary>
     Distributor,
+    /// <summary>Black-market weapons dealer: sells unregistered guns at double the legit price.</summary>
+    ArmsDealer,
 }
 
 /// <summary>A place a contact might meet you (world position).</summary>

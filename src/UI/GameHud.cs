@@ -24,6 +24,7 @@ public partial class GameHud : CanvasLayer
     private Label _notice = null!;
     private float _noticeTimer;
     private Label _objective = null!;
+    private Label _heat = null!;
 
     private const float MoneyShowSeconds = 4f;
 
@@ -84,6 +85,31 @@ public partial class GameHud : CanvasLayer
         _objective.OffsetRight = 900f;
         _objective.OffsetBottom = 160f;
         _objective.AddThemeColorOverride("font_color", new Color(0.85f, 0.95f, 1f));
+
+        // Heat meter: top right, under where the money pops up. Shown whenever there is heat.
+        _heat = MakeLabel(fontSize: 20);
+        _heat.HorizontalAlignment = HorizontalAlignment.Right;
+        _heat.AnchorLeft = 1f;
+        _heat.AnchorRight = 1f;
+        _heat.AnchorTop = 0f;
+        _heat.AnchorBottom = 0f;
+        _heat.OffsetLeft = -420f;
+        _heat.OffsetRight = -30f;
+        _heat.OffsetTop = 170f;
+        _heat.OffsetBottom = 200f;
+    }
+
+    private void UpdateHeat()
+    {
+        float heat = Gecko.Crime.Heat.Current.Value;
+        _heat.Visible = heat >= 0.5f;
+        if (!_heat.Visible)
+            return;
+        const int width = 10;
+        int filled = Mathf.Clamp(Mathf.CeilToInt(heat / Gecko.Crime.HeatState.Max * width), 0, width);
+        _heat.Text = $"HEAT [{new string('#', filled)}{new string('.', width - filled)}] {Mathf.RoundToInt(heat)}";
+        // Amber when warm, red when hot.
+        _heat.AddThemeColorOverride("font_color", new Color(1f, Mathf.Lerp(0.8f, 0.2f, heat / 100f), 0.2f));
     }
 
     /// <summary>Current goals (e.g. arranged meetings), top-left. Empty hides it.</summary>
@@ -106,6 +132,7 @@ public partial class GameHud : CanvasLayer
 
     public override void _Process(double delta)
     {
+        UpdateHeat();
         if (_noticeTimer > 0f)
         {
             _noticeTimer -= (float)delta;

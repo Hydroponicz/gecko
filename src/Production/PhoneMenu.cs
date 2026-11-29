@@ -32,7 +32,10 @@ public static class PhoneMenu
             options.Add(HireOption(facility));
         }
         if (SalesService.Current is { } sales)
-            options.Add(InteractOption.Menu("Arrange a sale", SaleSummary(sales), () => SaleOptions(sales)));
+        {
+            options.Add(InteractOption.Menu("Arrange a sale", SaleSummary(sales), () => SaleOptions(sales, buyers: true)));
+            options.Add(InteractOption.Menu("Black market", "weapons, no questions asked", () => SaleOptions(sales, buyers: false)));
+        }
         return options;
     }
 
@@ -72,16 +75,19 @@ public static class PhoneMenu
     }
 
     /// <summary>One entry per contact; the contact decides where and when to meet.</summary>
-    private static IReadOnlyList<InteractOption> SaleOptions(SalesState sales)
+    private static IReadOnlyList<InteractOption> SaleOptions(SalesState sales, bool buyers)
     {
         double now = SalesService.Now();
         var options = new List<InteractOption>();
-        foreach (var contact in sales.Contacts)
+        foreach (var contact in sales.Contacts.Where(c => (c.Kind == ContactKind.ArmsDealer) != buyers))
         {
             string? reason = sales.CantArrangeReason(contact, now);
-            string kind = contact.Kind == ContactKind.Buyer
-                ? $"buys {contact.MinPerDeal}-{contact.MaxPerDeal} at {Money.Format(contact.PricePerBrick)}"
-                : $"bulk {contact.MinPerDeal}+ at {Money.Format(contact.PricePerBrick)}";
+            string kind = contact.Kind switch
+            {
+                ContactKind.Buyer => $"buys {contact.MinPerDeal}-{contact.MaxPerDeal} at {Money.Format(contact.PricePerBrick)}",
+                ContactKind.Distributor => $"bulk {contact.MinPerDeal}+ at {Money.Format(contact.PricePerBrick)}",
+                _ => "unregistered guns, double price",
+            };
             options.Add(new InteractOption($"Call {contact.Name}", reason == null, reason ?? kind,
                 _ => sales.Arrange(contact, SalesService.Now()) != null ? 1 : 0));
         }

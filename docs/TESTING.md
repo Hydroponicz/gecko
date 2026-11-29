@@ -151,3 +151,14 @@ Debug helpers: "Put bricks in the car's trunk" (5 / 20), "Give 5" Counterfeit Br
 - [ ] Pier 9 Freight: needs 10+ bricks (so trunk), pays less per brick, never on cooldown. Car within ~12 m of the dock.
 - [ ] Pressing a greyed-out option shows why (e.g. "needs 10+") and buzzes the controller.
 - [ ] Miss a window: "got tired of waiting"; contacts walk away / disappear only once you're out of view.
+
+## Step 6a part 1 checklist: weapons, stores, black market, heat
+Debug helpers: "Give weapon", "Give $1,000 clean money", "Heat -20/+20" (Enter clears).
+- [ ] Hardware store (yellow HARDWARE sign, East Ave, north of the factory): L2 the clerk -> buy a Bowie Knife ($40) / Baseball Bat ($30).
+- [ ] Gun shop (red GUNS & AMMO sign, East Ave, south): guns are cheaper but greyed out without clean money ("clean money only").
+      With debug clean money: buying works and warns the gun is registered (3x heat later).
+- [ ] Phone -> Black market -> Mickey Guns: arranges a meeting; he sells unregistered guns at double price from your wallet.
+- [ ] Mouse wheel / D-pad left-right cycles: holstered -> each usable weapon -> holstered. HUD shows "Weapon: ...".
+- [ ] Weapon appears in your right hand (gray box shape). Knife/pistol usable while carrying 1-2 items or one hand bag;
+      bat/shotgun/rifle only with both hands free (a back bag is fine). Picking up a big stack puts a 2-handed weapon away.
+- [ ] Heat meter: debug +20 shows "HEAT [##........] 20" top right; it cools down over game time; hidden at 0.

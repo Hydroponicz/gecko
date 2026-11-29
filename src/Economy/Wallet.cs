@@ -48,6 +48,16 @@ public sealed class Wallet(int startingDirty)
         return true;
     }
 
+    /// <summary>Pays an exact price from the bank, or nothing if you can't afford it.</summary>
+    public bool SpendClean(int amount)
+    {
+        if (amount < 0 || amount > Clean)
+            return false;
+        Clean -= amount;
+        Changed?.Invoke(0, -amount);
+        return true;
+    }
+
     public void AddClean(int amount)
     {
         if (amount <= 0)
