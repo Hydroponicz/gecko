@@ -1,6 +1,6 @@
 # Vehicles & Selling — Design
 
-Status: **5a done**, 5b in progress.
+Status: **done** (5a vehicles, 5b selling).
 
 ## 5a: Vehicles
 - The starter sedan drives like a slow, old 1970s sedan (user is happy with this feel).
@@ -43,7 +43,7 @@ Status: **5a done**, 5b in progress.
 - No machines can be built in the bay; idle workers don't stand there.
 - A vehicle inside the building blocks worker paths; workers walk around it (fail-safes apply).
 
-## 5b: Selling (built, awaiting test)
+## 5b: Selling
 - Phones (pay phones + landlines) now have sub-menus: **Call the supplier**, **Hire a worker**, **Arrange a sale**.
   Sub-menus open instantly; "Back" is the last option.
 - Arranging: call a contact; they pick one of their meeting spots at random, a start 20-60 game minutes
