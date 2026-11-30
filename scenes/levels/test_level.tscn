@@ -135,3 +135,21 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 39, 0, 8)
 script = ExtResource("8_store")
 Kind = 1
 DisplayName = "Guns & Ammo"
+
+[node name="Bodega" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -16, 0, 40)
+script = ExtResource("8_store")
+Kind = 2
+DisplayName = "Bodega"
+
+[node name="FastFood" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2, 0, 40)
+script = ExtResource("8_store")
+Kind = 4
+DisplayName = "Burger Joint"
+
+[node name="GasStation" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -50, 0, -10)
+script = ExtResource("8_store")
+Kind = 3
+DisplayName = "Gas Station"

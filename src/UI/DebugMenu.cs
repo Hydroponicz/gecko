@@ -181,6 +181,15 @@ public partial class DebugMenu : CanvasLayer
             () => $"Heat: {Mathf.RoundToInt(Gecko.Crime.Heat.Current.Value)}  < -20 / +20 >",
             () => Gecko.Crime.Heat.Current.Set(0f),
             dir => Gecko.Crime.Heat.Current.Set(Gecko.Crime.Heat.Current.Value + dir * 20f)));
+        _entries.Add(new Entry(() => "Reopen all robbed stores", () =>
+        {
+            foreach (var node in GetTree().GetNodesInGroup(Gecko.World.StoreNode.Group))
+            {
+                if (node is Gecko.World.StoreNode store)
+                    store.ReopenNow();
+            }
+            _lastMessage = "Stores reopened";
+        }));
         _entries.Add(new Entry(() => "Test lightbar + rumble", () =>
         {
             _colorIndex = (_colorIndex + 1) % TestColors.Length;

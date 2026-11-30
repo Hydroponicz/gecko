@@ -162,3 +162,16 @@ Debug helpers: "Give weapon", "Give $1,000 clean money", "Heat -20/+20" (Enter c
 - [ ] Weapon appears in your right hand (gray box shape). Knife/pistol usable while carrying 1-2 items or one hand bag;
       bat/shotgun/rifle only with both hands free (a back bag is fine). Picking up a big stack puts a 2-handed weapon away.
 - [ ] Heat meter: debug +20 shows "HEAT [##........] 20" top right; it cools down over game time; hidden at 0.
+
+## Step 6a part 2 checklist: robberies
+Stores: Bodega + Burger Joint on South Street (south of spawn), Gas Station on West Ave. Debug: "Give weapon", "Reopen all robbed stores", heat.
+- [ ] L2 the clerk with no weapon drawn: "Hold up the store" greyed out ("draw a weapon first").
+- [ ] Draw a weapon, hold up: either hands go up ("Take it!") and the register empties (status counts up), or "Get out of my store!".
+- [ ] "Take the bag" any time: paid into wallet / back bag (overflow on the ground). Heat meter jumps.
+- [ ] Refused: "Hit them" (slumps; may then comply; third hit = out cold), "Kill them" (falls, dark), "Leave it".
+- [ ] Clerk down/dead: stand at the counter front and the register empties at the same speed; take the bag.
+- [ ] Walking away without the bag: "You left ... without the money".
+- [ ] Sometimes a purple customer is inside; they may run out the door. If they get away: "called the police!" + heat.
+- [ ] L2 the customer with a weapon: "Stay down!" makes them cower (if your weapon is scary enough) or they bolt.
+- [ ] After you leave, the store shows a red CLOSED barrier for 1-3 game days (debug can reopen).
+- [ ] Registered gun drawn: heat from the robbery is 3x.

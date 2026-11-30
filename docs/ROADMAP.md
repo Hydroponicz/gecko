@@ -13,7 +13,7 @@ One testable slice at a time. Each slice is built on `preview`, tested, then mer
    - 5b ✅ arrange sales by phone, buyers and distributors, getting paid.
 6. **Robberies & street dealing** — starting-money sources. See docs/design/crime.md.
    - 6a part 1 ✅ weapons, hardware store, gun shop, black market, heat meter.
-   - 6a part 2: robberies (clerks, intimidation, hit/kill, witnesses, store closures).
+   - 6a part 2 ⏳ (built, awaiting test): robberies (clerks, intimidation, hit/kill, witnesses, store closures).
    - 6b: street dealing (marijuana, cocaine).
 7. **Police & heat**
 8. **Custom DualSense layer** — adaptive triggers, touchpad, HD haptics (USB), our code owns all controller output.

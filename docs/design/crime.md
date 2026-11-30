@@ -32,8 +32,23 @@ Weapons are holstered on the body, separate from what's in your hands.
 - Sources (part 2): robberies, hitting/killing, witnesses reporting, registered guns (3x).
 - Police react to it in step 7 (GTA-like response, including robberies in progress).
 
-## 6a part 2: Robberies (agreed, next)
-- Stores: convenience/bodega, gas station, fast food (and possibly others); robbed stores close 1-3 game days.
+## 6a part 2: Robberies (built, awaiting test)
+- Stores: Bodega and Burger Joint (South Street), Gas Station (West Ave); robbed stores close 1-3 game days
+  (CLOSED barrier in the doorway, once you've left).
+
+| Store | Register | Clerk nerve |
+|---|---|---|
+| Bodega | $300-$800 | 1-6 |
+| Gas station | $400-$1,000 | 3-9 |
+| Fast food | $600-$1,500 | 2-7 |
+
+- Odds (simulated): bat at a gas station ~14% comply, pistol ~71%; knife at a bodega ~83%, bat ~50%.
+- The register empties over 12 s (clerk or you). "Take the bag" any time; walking 14 m away without it = nothing.
+- Heat: hold-up +10, each hit +8, kill +35, witness gets away +25; x3 when the drawn gun is registered.
+- Hits: +3 intimidation each; the third hit knocks the clerk out.
+- Witnesses: 50% chance a customer is inside. They may bolt (25% at the hold-up, 50% per hit, 90% on a kill,
+  12% every 4 s you stay). "Stay down!" works if your weapon's intimidation beats their nerve (1-8).
+  A witness who gets ~16 m out calls the police (store flagged for step 7). They follow the never-stuck rules.
 - Target the clerk: "Hold up the store" (needs a drawn weapon). Weapon intimidation vs the clerk's random nerve.
 - Complies: clerk empties the register into a bag; stay longer = more money and more risk; leave any time.
 - Refuses: "Hit them" (more intimidation, heat) or "Kill them" (much more heat, witness risk) - then you
