@@ -189,3 +189,14 @@ Stores: Bodega + Burger Joint on South Street (south of spawn), Gas Station on W
 - [ ] Stand in someone's way: they stop, then step around you.
 - [ ] Debug menu open: cyan labels above pedestrians / witnesses / workers show what they're doing, distance to target,
       seconds without progress (of 120) and rescues. "NPC debug labels while playing" keeps them on with the menu closed.
+
+## Step 6b part 2 checklist: street dealing
+Debug: "Give 10 g < marijuana / cocaine >", "Skip ahead 1 hour".
+- [ ] Phone -> Black market now lists Mickey Guns and Rico. Rico meets you and sells 20 g marijuana ($120) / 10 g cocaine ($400).
+- [ ] "Pockets: 20 g marijuana, ..." shows under Carrying; pockets hold 40 g total (Rico greys out when full).
+- [ ] Four corners with a small green street sign (East Ave & South St, West Ave & South St, East Ave & Cross St, West Ave & North St).
+- [ ] Stand on a corner with drugs: every 15-40 s a passer-by walks up, stops near you and asks ("Got any cocaine?").
+- [ ] L2 them: "Sell 1 g of ..." ($10 weed / $60 coke into the wallet, +1 heat) or "Send them away".
+- [ ] They want specific drugs (corner-dependent); without it the sell option is greyed out.
+- [ ] Walk off the corner: customers give up and wander away. After ~8 sales the corner "has dried up for now".
+- [ ] Debug menu open: corner label shows demand / customers / next customer timer; customer labels show what they want.

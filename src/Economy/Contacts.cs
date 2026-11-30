@@ -39,5 +39,12 @@ public static class Contacts
                 new MeetingSpot("The back lot off North Street", new Vector3(20f, 0f, -87f)),
                 new MeetingSpot("Behind the brownstones on South Street", new Vector3(30f, 0f, 33f)),
             ]),
+        new Contact("Rico", ContactKind.DrugDealer, pricePerBrick: 0, minPerDeal: 0, maxPerDeal: 0,
+            limitBeforeCooldown: 0, cooldownMinutes: 0,
+            [
+                new MeetingSpot("The bench outside the West Ave lot", new Vector3(-29f, 0f, -45f)),
+                new MeetingSpot("The alley off East Ave", new Vector3(50f, 0f, 5f)),
+                new MeetingSpot("North Street, by the fence", new Vector3(0f, 0f, -87.5f)),
+            ]),
     ];
 }

@@ -17,6 +17,9 @@ public partial class Player : CharacterBody3D
     /// <summary>This player's money (wallet cash + bank).</summary>
     public Wallet Wallet { get; } = new(Money.StartingDirty);
 
+    /// <summary>Drugs in your pockets (grams), separate from your hands and bags.</summary>
+    public Gecko.Crime.Pockets Pockets { get; } = new();
+
     /// <summary>Weapons carried (holstered) and the one drawn.</summary>
     public Gecko.Crime.WeaponInventory Weapons { get; } = new();
 

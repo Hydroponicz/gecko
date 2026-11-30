@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
 [ext_resource type="Script" path="res://src/Production/FacilityNode.cs" id="3_facility"]
@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://src/World/SalesDirector.cs" id="7_sales"]
 [ext_resource type="Script" path="res://src/World/StoreNode.cs" id="8_store"]
 [ext_resource type="Script" path="res://src/World/PedestrianManager.cs" id="9_peds"]
+[ext_resource type="Script" path="res://src/World/DealingCorner.cs" id="10_corner"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
 
@@ -157,3 +158,27 @@ DisplayName = "Gas Station"
 
 [node name="Pedestrians" type="Node3D" parent="."]
 script = ExtResource("9_peds")
+
+[node name="CornerEastSouth" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 0, 20.5)
+script = ExtResource("10_corner")
+CornerName = "East Ave & South St"
+MarijuanaShare = 0.7
+
+[node name="CornerWestSouth" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.5, 0, 20.5)
+script = ExtResource("10_corner")
+CornerName = "West Ave & South St"
+MarijuanaShare = 0.5
+
+[node name="CornerCross" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.5, 0, -30.5)
+script = ExtResource("10_corner")
+CornerName = "East Ave & Cross St"
+MarijuanaShare = 0.25
+
+[node name="CornerNorth" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.5, 0, -88.5)
+script = ExtResource("10_corner")
+CornerName = "West Ave & North St"
+MarijuanaShare = 0.8

@@ -15,7 +15,7 @@ One testable slice at a time. Each slice is built on `preview`, tested, then mer
    - 6a part 1 ✅ weapons, hardware store, gun shop, black market, heat meter.
    - 6a part 2 ✅ robberies (clerks, intimidation, hit/kill, witnesses, store closures).
    - 6b part 1 ✅ pedestrians on the sidewalks; customers come and go in stores (witnesses).
-   - 6b part 2: street dealing at corners (marijuana, cocaine, sold by the gram, pockets).
+   - 6b part 2 ⏳ (built, awaiting test): street dealing at corners (marijuana, cocaine, by the gram, pockets, Rico).
 7. **Police & heat**
 8. **Custom DualSense layer** — adaptive triggers, touchpad, HD haptics (USB), our code owns all controller output.
 9. **Combat** — guns, melee, player health.

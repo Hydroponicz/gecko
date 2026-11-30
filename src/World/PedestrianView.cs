@@ -3,6 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using Gecko.Actors;
 using Gecko.AI;
+using Gecko.Crime;
+using Gecko.Economy;
+using Gecko.Production;
 using Gecko.UI;
 using Godot;
 
@@ -14,13 +17,15 @@ public enum PedestrianState
     EnteringStore,
     Browsing,
     LeavingStore,
+    ApproachingToBuy, // walking up to the player at a dealing corner
+    WaitingToBuy,     // standing by the player, waiting to be served
 }
 
 /// <summary>
 /// A person walking the sidewalks. Wanders from point to point, sometimes pops into an open store to
 /// browse for a bit. Solid; waits / steps around the player; never-stuck watchdog (teleports only out of view).
 /// </summary>
-public partial class PedestrianView : AnimatableBody3D
+public partial class PedestrianView : AnimatableBody3D, Gecko.Production.IInteractable
 {
     private const float WalkSpeed = 1.4f;
     private const float StoreVisitChance = 0.35f;
@@ -75,12 +80,19 @@ public partial class PedestrianView : AnimatableBody3D
         });
         AddChild(new CollisionShape3D { Shape = new CapsuleShape3D { Radius = 0.28f, Height = 1.72f }, Position = Vector3.Up * 0.86f });
         AddChild(new NpcDebugLabel(DebugText));
+        AddToGroup(PayphoneNode.InteractablesGroup);
+        _material = (StandardMaterial3D)GetChild<MeshInstance3D>(0).MaterialOverride;
         PickNextNode();
     }
 
     public override void _PhysicsProcess(double delta)
     {
         float dt = (float)delta;
+        if (State is PedestrianState.ApproachingToBuy or PedestrianState.WaitingToBuy)
+        {
+            TickCustomer(dt);
+            return;
+        }
         if (State == PedestrianState.Browsing)
         {
             _browseTimer -= dt;
@@ -226,6 +238,104 @@ public partial class PedestrianView : AnimatableBody3D
 
     private int _teleports;
 
+    // ---- Dealing-corner customer ----
+
+    private const float CustomerPatience = 30f;
+    private DealingCorner? _corner;
+    private DrugType _wants;
+    private float _patience;
+    private StandardMaterial3D _material = null!;
+
+    /// <summary>Walks up to the player to buy a gram of something.</summary>
+    public void BecomeCustomer(DealingCorner corner, DrugType wants)
+    {
+        _corner = corner;
+        _wants = wants;
+        _patience = CustomerPatience;
+        State = PedestrianState.ApproachingToBuy;
+        _watchdog.Progress();
+    }
+
+    private void TickCustomer(float dt)
+    {
+        if (GetTree().GetFirstNodeInGroup(Player.Group) is not Player player || _corner == null
+            || !_corner.PlayerIsHere(player) || player.Pockets.IsEmpty)
+        {
+            StopBeingCustomer(); // the dealer left (or ran out)
+            return;
+        }
+        var to = player.GlobalPosition - GlobalPosition;
+        to.Y = 0f;
+        Rotation = new Vector3(0f, Mathf.Atan2(-to.X, -to.Z), 0f);
+        if (State == PedestrianState.ApproachingToBuy)
+        {
+            if (to.Length() > 1.4f)
+            {
+                GlobalPosition += to.Normalized() * Mathf.Min(WalkSpeed * dt, to.Length() - 1.4f);
+                _watchdog.Progress();
+                return;
+            }
+            State = PedestrianState.WaitingToBuy;
+        }
+        _patience -= dt;
+        if (_patience <= 0f)
+            StopBeingCustomer();
+    }
+
+    private void StopBeingCustomer()
+    {
+        if (_corner != null)
+            _corner.ActiveCustomers = Mathf.Max(0, _corner.ActiveCustomers - 1);
+        _corner = null;
+        State = PedestrianState.Walking;
+        _previous = -1;
+        _node = _graph.Nearest(GlobalPosition);
+        SetTarget(_graph.Points[_node]);
+    }
+
+    public Vector3 InteractPosition => GlobalPosition + Vector3.Up * 1.0f;
+    public float InteractRadius => 0.3f;
+    public bool IsAvailable => IsInstanceValid(this) && State is PedestrianState.ApproachingToBuy or PedestrianState.WaitingToBuy;
+    public bool RequiresApproach => false;
+    public string Title => "Customer";
+    public string Status => $"\"Got any {DrugDef.Get(_wants).Name}?\" ({Mathf.CeilToInt(_patience)}s)";
+    public Vector3 GetAccessPoint(Vector3 from) => GlobalPosition;
+
+    public IReadOnlyList<InteractOption> GetOptions(Interactor who)
+    {
+        var player = GetTree().GetFirstNodeInGroup(Player.Group) as Player;
+        var drug = DrugDef.Get(_wants);
+        bool have = player != null && player.Pockets.Grams(_wants) > 0;
+        return
+        [
+            new InteractOption($"Sell 1 g of {drug.Name}", have,
+                have ? $"{Money.Format(drug.StreetPricePerGram)}" : $"you're out of {drug.Name}",
+                _ =>
+                {
+                    if (player == null || _corner == null || !player.Pockets.Take(_wants, 1))
+                        return 0;
+                    int leftover = Payment.Pay(drug.StreetPricePerGram, who.Wallet, who.Carry, null);
+                    if (leftover > 0)
+                        DroppedBag.Drop(this, GlobalPosition, leftover);
+                    _corner.RecordSale();
+                    StopBeingCustomer();
+                    return 1;
+                }),
+            new InteractOption("Send them away", true, "", _ =>
+            {
+                StopBeingCustomer();
+                return 1;
+            }),
+        ];
+    }
+
+    public void SetHighlighted(bool highlighted)
+    {
+        _material.EmissionEnabled = highlighted;
+        _material.Emission = new Color(1f, 0.9f, 0.6f);
+        _material.EmissionEnergyMultiplier = 0.35f;
+    }
+
     private string DebugText()
     {
         string doing = State switch
@@ -234,6 +344,8 @@ public partial class PedestrianView : AnimatableBody3D
             PedestrianState.EnteringStore => $"going into {_store?.DisplayName}",
             PedestrianState.Browsing => $"browsing in {_store?.DisplayName} ({Mathf.CeilToInt(_browseTimer)}s left)",
             PedestrianState.LeavingStore => $"leaving {_store?.DisplayName}",
+            PedestrianState.ApproachingToBuy => $"coming to buy {DrugDef.Get(_wants).Name}",
+            PedestrianState.WaitingToBuy => $"waiting to buy {DrugDef.Get(_wants).Name} ({_patience:0}s)",
             _ => State.ToString(),
         };
         var to = _target - GlobalPosition;

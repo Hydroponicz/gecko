@@ -174,6 +174,17 @@ public partial class DebugMenu : CanvasLayer
                 _lastMessage = $"Gave {allWeapons[weaponIndex].Name} (unregistered). Wheel / D-pad left-right to draw.";
             },
             dir => weaponIndex = (weaponIndex + dir + allWeapons.Count) % allWeapons.Count));
+        int drugIndex = 0;
+        _entries.Add(new Entry(
+            () => $"Give 10 g:  < {Gecko.Crime.DrugDef.All[drugIndex].Name} >",
+            () =>
+            {
+                if (GetTree().GetFirstNodeInGroup(Player.Group) is not Player player)
+                    return;
+                int added = player.Pockets.Add(Gecko.Crime.DrugDef.All[drugIndex].Type, 10);
+                _lastMessage = $"Added {added} g of {Gecko.Crime.DrugDef.All[drugIndex].Name} to your pockets";
+            },
+            dir => drugIndex = (drugIndex + dir + Gecko.Crime.DrugDef.All.Count) % Gecko.Crime.DrugDef.All.Count));
         _entries.Add(new Entry(() => "Give $1,000 clean money (bank)", () =>
         {
             if (GetTree().GetFirstNodeInGroup(Player.Group) is Player player)

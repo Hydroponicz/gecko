@@ -22,6 +22,11 @@ public partial class PedestrianManager : Node3D
     private float _timer;
 
     public SidewalkGraph? Graph => _graph;
+    public IReadOnlyList<PedestrianView> Pedestrians => _pedestrians;
+
+    public const string Group = "pedestrian_manager";
+
+    public override void _Ready() => AddToGroup(Group);
 
     public override void _Process(double delta)
     {

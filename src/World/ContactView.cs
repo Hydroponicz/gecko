@@ -36,6 +36,8 @@ public partial class ContactView : AnimatableBody3D, IInteractable
             var c = _deal.Contact;
             if (c.Kind == ContactKind.ArmsDealer)
                 return "Unregistered guns at double the shop price. Cash only.";
+            if (c.Kind == ContactKind.DrugDealer)
+                return "Marijuana and cocaine by the gram. Cash only.";
             string limit = c.Kind == ContactKind.Distributor
                 ? $"Takes {c.MinPerDeal}-{c.MaxPerDeal}"
                 : $"Takes up to {_deal.Remaining} more";
@@ -52,6 +54,7 @@ public partial class ContactView : AnimatableBody3D, IInteractable
         _material = new StandardMaterial3D
         {
             AlbedoColor = deal.Contact.Kind == ContactKind.ArmsDealer ? new Color(0.35f, 0.15f, 0.15f)
+                : deal.Contact.Kind == ContactKind.DrugDealer ? new Color(0.45f, 0.4f, 0.1f)
                 : distributor ? new Color(0.25f, 0.3f, 0.4f) : new Color(0.15f, 0.35f, 0.2f),
         };
         AddChild(new MeshInstance3D
@@ -109,6 +112,8 @@ public partial class ContactView : AnimatableBody3D, IInteractable
     {
         if (_deal.Contact.Kind == ContactKind.ArmsDealer)
             return ArmsDealerOptions(who);
+        if (_deal.Contact.Kind == ContactKind.DrugDealer)
+            return DrugDealerOptions(who);
         var contact = _deal.Contact;
         var options = new List<InteractOption>();
         double now = SalesService.Now();
@@ -148,6 +153,33 @@ public partial class ContactView : AnimatableBody3D, IInteractable
                     n => c.Cargo.TakeItems(ItemType.CounterfeitBrick, n),
                     cash => PayOrDrop(cash, who, c.Cargo));
             }));
+        return options;
+    }
+
+    /// <summary>Rico: small batches of product to resell on the corners, paid from your wallet.</summary>
+    private IReadOnlyList<InteractOption> DrugDealerOptions(Interactor who)
+    {
+        var options = new List<InteractOption>();
+        if (GetTree().GetFirstNodeInGroup(Player.Group) is not Player player)
+            return options;
+        foreach (var drug in Gecko.Crime.DrugDef.All)
+        {
+            bool affordable = who.Wallet.Dirty >= drug.BatchPrice;
+            bool room = player.Pockets.Room >= drug.BatchGrams;
+            options.Add(new InteractOption($"Buy {drug.BatchGrams} g of {drug.Name}", affordable && room,
+                !room ? $"pockets full ({player.Pockets.TotalGrams}/{Gecko.Crime.Pockets.CapacityGrams} g)"
+                : affordable ? $"{Money.Format(drug.BatchPrice)} (sells for {Money.Format(drug.StreetPricePerGram)}/g)"
+                : $"{Money.Format(drug.BatchPrice)} - not enough in your wallet",
+                _ =>
+                {
+                    if (player.Pockets.Room < drug.BatchGrams || !who.Wallet.SpendDirty(drug.BatchPrice))
+                        return 0;
+                    player.Pockets.Add(drug.Type, drug.BatchGrams);
+                    _deal.BricksSold++;
+                    GameHud.Instance.Notify($"{_deal.Contact.Name}: \"Good stuff. Work the corners, don't get pinched.\"");
+                    return 1;
+                }));
+        }
         return options;
     }
 

@@ -73,9 +73,24 @@ Weapons are holstered on the body, separate from what's in your hands.
   jump to their target, only when out of view.
 - Known limitations: they don't avoid each other or cars yet; getting hit by cars / ragdolls come later.
 
-## 6b: Street dealing (agreed)
-- All drugs are sold by the **gram** (1 g of any drug = same pocket space). Pocket view on D-pad left later.
-- Specific drugs: marijuana and cocaine to start (crack, heroin later with production). Dealing at corners only for now.
-- Buy small batches from a dealer contact; sell to customers who walk up at dealing corners; corners dry up.
+## 6b part 2: Street dealing (built, awaiting test)
+- All drugs are sold by the **gram** (1 g of any drug = same pocket space).
+- **Pockets**: 40 g total, separate from hands and bags (a pocket view on D-pad left is planned for later;
+  D-pad left currently cycles weapons, so that needs sorting out then).
+- **Rico** (phone -> Black market) meets you like other contacts and sells batches from your wallet:
+
+| Drug | Batch | Street price | Profit per batch |
+|---|---|---|---|
+| Marijuana | 20 g for $120 | $10 / g | $80 |
+| Cocaine | 10 g for $400 | $60 / g | $200 |
+
+- **Dealing corners** (4, small green street sign, name visible within 25 m): East Ave & South St (mostly weed),
+  West Ave & South St (mixed), East Ave & Cross St (mostly coke), West Ave & North St (mostly weed).
+- Stand within 5 m on foot with product in your pockets: every 15-40 s a passing pedestrian (within 40 m)
+  becomes a customer, walks up and asks for a specific drug; max 2 at a time. They wait ~30 s.
+- Target them: "Sell 1 g of ..." or "Send them away". Paid into the wallet (overflow rules as always).
+- Each sale: -1 corner demand (max 8, recovers 1 per 3 game hours) and +1 heat. A dried-up corner tells you.
+- Leaving the corner (or running out) sends waiting customers on their way.
+- Later: police patrols, undercover buyers, rival dealers (steps 7-8).
 - Long-term: grow / cook / steal drugs and invest in your own production (grow houses, labs) using the
   factory + worker systems.

@@ -558,6 +558,8 @@ public partial class PlayerInteraction : Node
             carryingParts.Add($"{Carry.BagCount} duffel bag(s), {Money.Format(Carry.TotalBagCash)}"
                               + (Carry.IsEncumbered ? " (weighed down)" : ""));
         string carrying = carryingParts.Count > 0 ? "Carrying: " + string.Join(" + ", carryingParts) : "";
+        if (!_player.Pockets.IsEmpty)
+            carrying = (carrying.Length > 0 ? carrying + "\n" : "") + $"Pockets: {_player.Pockets.Summary()}";
         if (_player.Weapons.Drawn is { } drawn)
             carrying = (carrying.Length > 0 ? carrying + "\n" : "") + $"Weapon: {drawn.Label}";
 

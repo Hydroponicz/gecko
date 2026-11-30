@@ -15,6 +15,8 @@ public enum ContactKind
     Distributor,
     /// <summary>Black-market weapons dealer: sells unregistered guns at double the legit price.</summary>
     ArmsDealer,
+    /// <summary>Drug dealer: sells small batches of product to resell on the street.</summary>
+    DrugDealer,
 }
 
 /// <summary>A place a contact might meet you (world position).</summary>
