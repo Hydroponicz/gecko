@@ -180,6 +180,10 @@ Stores: Bodega + Burger Joint on South Street (south of spawn), Gas Station on W
 - [ ] People (various colours) walk the sidewalks around you; never appear or vanish in plain view.
 - [ ] Walk/drive around: roughly a dozen nearby at any time; they turn at corners, don't walk through buildings.
 - [ ] Some walk into the Bodega / Burger Joint / Gas Station / Hardware / Gun shop through the door, browse a while, and leave.
+      Nobody walks through walls or counters (the Gas Station, Hardware and Gun shop doors now face their street).
+- [ ] Hold up a store with people inside: they freeze with hands up for 3-5 s, then cower (weapon scary enough) or run.
+      "Stay down!" during the freeze decides early. Holster your weapon while they cower and they may run.
+- [ ] The Sedan now spawns facing the warehouse loading bay.
 - [ ] Hold up a store while people are inside: they become the (purple) witnesses; an empty store has no witnesses.
 - [ ] Nobody walks into a store during a robbery or while it's CLOSED.
 - [ ] Stand in someone's way: they stop, then step around you.

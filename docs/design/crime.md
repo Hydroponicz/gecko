@@ -48,9 +48,12 @@ Weapons are holstered on the body, separate from what's in your hands.
 - Hits: +3 intimidation each; the third hit knocks the clerk out.
 - Witnesses are whoever is in the store when you pull the hold-up: pedestrians walk in, browse 20-60 s and
   leave all the time (max 3 inside), so robbing an empty store is safer - watch the door first.
-- Nobody walks into a store that's being robbed or closed. They may bolt (25% at the hold-up, 50% per hit, 90% on a kill,
-  12% every 4 s you stay). "Stay down!" works if your weapon's intimidation beats their nerve (1-8).
-  A witness who gets ~16 m out calls the police (store flagged for step 7). They follow the never-stuck rules.
+- Nobody walks into a store that's being robbed or closed.
+- When the hold-up starts, everyone inside freezes in **panic for 3-5 s** (hands up), then decides:
+  your drawn weapon's intimidation >= their nerve (1-8) -> they cower on the floor; otherwise they run for it.
+  "Stay down!" during the panic decides it early. Cowering witnesses may still bolt: 25% on a hit, 60% on a
+  kill, 4% every 4 s you stay - 35% if you've put your weapon away. A witness who gets ~16 m out calls the
+  police (store flagged for step 7). They follow the never-stuck rules.
 - Target the clerk: "Hold up the store" (needs a drawn weapon). Weapon intimidation vs the clerk's random nerve.
 - Complies: clerk empties the register into a bag; stay longer = more money and more risk; leave any time.
 - Refuses: "Hit them" (more intimidation, heat) or "Kill them" (much more heat, witness risk) - then you
