@@ -19,12 +19,27 @@ public partial class StoreNode
 {
     private const float LeaveDistance = 14f;       // walking this far away ends the robbery / lets the store close
     private const float RegisterReach = 1.6f;      // must stand this close to empty the register yourself
-    private const float WitnessChanceOnHoldUp = 0.5f;
     private const float WitnessCheckSeconds = 4f;  // staying longer = more chances a witness bolts
 
     private readonly Random _random = new();
     private RobberyState? _robbery;
     private readonly List<WitnessView> _witnesses = [];
+    private readonly List<PedestrianView> _customers = [];
+
+    /// <summary>Open, not being robbed, and not too crowded: pedestrians may come in.</summary>
+    public bool AcceptsCustomers => !IsClosed && (_robbery == null || _robbery.Phase == RobberyPhase.None) && _customers.Count < 3;
+
+    public void AddCustomer(PedestrianView customer)
+    {
+        if (!_customers.Contains(customer))
+            _customers.Add(customer);
+    }
+
+    public void RemoveCustomer(PedestrianView customer) => _customers.Remove(customer);
+
+    /// <summary>A spot in the shopping area (in front of the counter).</summary>
+    public Vector3 RandomBrowseSpot() =>
+        ToGlobal(new Vector3((float)(_random.NextDouble() * 7 - 3.5), 0f, (float)(_random.NextDouble() * 3 - 1)));
     private float _witnessTimer;
     private bool _closing;
     private Node3D _barrier = null!;
@@ -195,9 +210,15 @@ public partial class StoreNode
             ? "\"Don't shoot! Here, take it!\" The clerk starts emptying the register."
             : "\"Get out of my store!\" The clerk isn't scared of you.");
 
-        // Sometimes there's a customer in the store.
-        if (_random.NextDouble() < WitnessChanceOnHoldUp)
-            SpawnWitness();
+        // Whoever happens to be in the store becomes a witness.
+        foreach (var customer in _customers.ToList())
+        {
+            if (!IsInstanceValid(customer))
+                continue;
+            var at = ToLocal(customer.GlobalPosition);
+            customer.BecomeWitness(this);
+            SpawnWitness(at);
+        }
         WitnessesReact(0.25f);
         _witnessTimer = 0f;
         return 1;
@@ -240,9 +261,8 @@ public partial class StoreNode
 
     // ---- Witnesses ----
 
-    private void SpawnWitness()
+    private void SpawnWitness(Vector3 spot)
     {
-        var spot = new Vector3((float)(_random.NextDouble() * 6 - 3), 0f, (float)(_random.NextDouble() * 2 - 1));
         var witness = new WitnessView(this, nerve: _random.Next(1, 9)) { Position = spot };
         AddChild(witness);
         _witnesses.Add(witness);
@@ -269,6 +289,7 @@ public partial class StoreNode
 
     /// <summary>Where witnesses run: out through the door and down the street.</summary>
     public Vector3 DoorOutside => ToGlobal(new Vector3(0f, 0f, Depth / 2f + 1.5f));
+    public Vector3 DoorInside => ToGlobal(new Vector3(0f, 0f, Depth / 2f - 1.0f));
     public Vector3 EscapePoint => ToGlobal(new Vector3(0f, 0f, Depth / 2f + 16f));
 
     /// <summary>A witness got away: police are called (step 7 will send them).</summary>

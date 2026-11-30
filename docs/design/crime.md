@@ -46,9 +46,9 @@ Weapons are holstered on the body, separate from what's in your hands.
 - The register empties over 12 s (clerk or you). "Take the bag" any time; walking 14 m away without it = nothing.
 - Heat: hold-up +10, each hit +8, kill +35, witness gets away +25; x3 when the drawn gun is registered.
 - Hits: +3 intimidation each; the third hit knocks the clerk out.
-- Known limitation: customers currently only appear when the hold-up starts. Planned (6b): customers come and
-  go from stores over time (walk in, browse, buy, leave), so who is inside depends on timing.
-- Witnesses: 50% chance a customer is inside. They may bolt (25% at the hold-up, 50% per hit, 90% on a kill,
+- Witnesses are whoever is in the store when you pull the hold-up: pedestrians walk in, browse 20-60 s and
+  leave all the time (max 3 inside), so robbing an empty store is safer - watch the door first.
+- Nobody walks into a store that's being robbed or closed. They may bolt (25% at the hold-up, 50% per hit, 90% on a kill,
   12% every 4 s you stay). "Stay down!" works if your weapon's intimidation beats their nerve (1-8).
   A witness who gets ~16 m out calls the police (store flagged for step 7). They follow the never-stuck rules.
 - Target the clerk: "Hold up the store" (needs a drawn weapon). Weapon intimidation vs the clerk's random nerve.
@@ -60,8 +60,19 @@ Weapons are holstered on the body, separate from what's in your hands.
   clerk shotgun under the counter, silent alarms.
 - Placeholder: Hit / Kill are targeting options until real melee combat (step 9).
 
+## Pedestrians (6b part 1, built, awaiting test)
+- Walking paths are generated along the middle of every sidewalk (points every ~8 m), joined at
+  intersections, with a branch to each store door; only the main connected network is used.
+- ~12 pedestrians around the player; they spawn 30-75 m away and out of view, and despawn only when
+  95 m+ away and out of view (never pop in/out in front of you).
+- They wander (not turning back), sometimes (35%) pop into an open store through the doorway.
+- Solid. They wait for the player, then step around. Never-stuck watchdog: 2 min without progress ->
+  jump to their target, only when out of view.
+- Known limitations: they don't avoid each other or cars yet; getting hit by cars / ragdolls come later.
+
 ## 6b: Street dealing (agreed)
-- Specific drugs: marijuana and cocaine to start (crack, heroin later with production).
+- All drugs are sold by the **gram** (1 g of any drug = same pocket space). Pocket view on D-pad left later.
+- Specific drugs: marijuana and cocaine to start (crack, heroin later with production). Dealing at corners only for now.
 - Buy small batches from a dealer contact; sell to customers who walk up at dealing corners; corners dry up.
 - Long-term: grow / cook / steal drugs and invest in your own production (grow houses, labs) using the
   factory + worker systems.

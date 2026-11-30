@@ -14,8 +14,8 @@ One testable slice at a time. Each slice is built on `preview`, tested, then mer
 6. **Robberies & street dealing** — starting-money sources. See docs/design/crime.md.
    - 6a part 1 ✅ weapons, hardware store, gun shop, black market, heat meter.
    - 6a part 2 ✅ robberies (clerks, intimidation, hit/kill, witnesses, store closures).
-   - 6b: street dealing (marijuana, cocaine) + a shared simple pedestrian/customer system, used for
-     corner customers AND customers who come and go in stores (so witnesses are there before a hold-up).
+   - 6b part 1 ⏳ (built, awaiting test): pedestrians on the sidewalks; customers come and go in stores (witnesses).
+   - 6b part 2: street dealing at corners (marijuana, cocaine, sold by the gram, pockets).
 7. **Police & heat**
 8. **Custom DualSense layer** — adaptive triggers, touchpad, HD haptics (USB), our code owns all controller output.
 9. **Combat** — guns, melee, player health.

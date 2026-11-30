@@ -36,6 +36,15 @@ public partial class CityBlockout : Node3D
 
     private static Rect2 Rect(float x0, float z0, float x1, float z1) => new(x0, z0, x1 - x0, z1 - z0);
 
+    /// <summary>Road areas (x, z) - used to lay pedestrian paths along the sidewalks.</summary>
+    public static System.Collections.Generic.IReadOnlyList<Rect2> RoadAreas => Roads;
+
+    /// <summary>Building footprints (x, z) - pedestrian paths avoid them.</summary>
+    public static System.Collections.Generic.IEnumerable<Rect2> BuildingAreas => System.Linq.Enumerable.Select(Buildings, b => b.Area);
+
+    /// <summary>Distance from a road's edge to the middle of its sidewalk.</summary>
+    public const float SidewalkOffset = 1.25f;
+
     public override void _Ready()
     {
         var asphalt = new StandardMaterial3D { AlbedoColor = new Color(0.16f, 0.16f, 0.17f), Roughness = 0.9f };
