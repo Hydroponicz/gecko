@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Gecko.Actors;
 using Gecko.AI;
+using Gecko.UI;
 using Godot;
 
 namespace Gecko.World;
@@ -73,6 +74,7 @@ public partial class PedestrianView : AnimatableBody3D
             Position = Vector3.Up * 0.86f,
         });
         AddChild(new CollisionShape3D { Shape = new CapsuleShape3D { Radius = 0.28f, Height = 1.72f }, Position = Vector3.Up * 0.86f });
+        AddChild(new NpcDebugLabel(DebugText));
         PickNextNode();
     }
 
@@ -134,6 +136,7 @@ public partial class PedestrianView : AnimatableBody3D
         {
             GlobalPosition = _target;
             _detour = null;
+            _teleports++;
         }
     }
 
@@ -219,6 +222,24 @@ public partial class PedestrianView : AnimatableBody3D
         _previous = _node;
         _node = next;
         SetTarget(_graph.Points[next]);
+    }
+
+    private int _teleports;
+
+    private string DebugText()
+    {
+        string doing = State switch
+        {
+            PedestrianState.Walking => _detour != null ? "stepping around you" : _blockedTimer > 0f ? "waiting for you" : "walking",
+            PedestrianState.EnteringStore => $"going into {_store?.DisplayName}",
+            PedestrianState.Browsing => $"browsing in {_store?.DisplayName} ({Mathf.CeilToInt(_browseTimer)}s left)",
+            PedestrianState.LeavingStore => $"leaving {_store?.DisplayName}",
+            _ => State.ToString(),
+        };
+        var to = _target - GlobalPosition;
+        to.Y = 0f;
+        return $"Pedestrian: {doing}\nnode {_node} | {to.Length():0.0} m to target\n"
+               + $"no progress {_watchdog.SecondsWithoutProgress:0}s / {StuckWatchdog.DefaultTimeoutSeconds:0}s | rescues {_teleports}";
     }
 
     /// <summary>A hold-up started while they were inside: they become a witness on the spot.</summary>

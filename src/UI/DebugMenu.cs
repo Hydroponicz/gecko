@@ -19,6 +19,9 @@ public partial class DebugMenu : CanvasLayer
 {
     public static bool IsOpen { get; private set; }
 
+    /// <summary>Keep NPC debug labels visible even with the menu closed.</summary>
+    public static bool ShowNpcLabels { get; private set; }
+
     private static readonly float[] TimeScales = [1f, 2f, 5f, 10f];
     private static readonly Color[] TestColors =
     [
@@ -189,6 +192,11 @@ public partial class DebugMenu : CanvasLayer
                     store.ReopenNow();
             }
             _lastMessage = "Stores reopened";
+        }));
+        _entries.Add(new Entry(() => $"NPC debug labels while playing: {(ShowNpcLabels ? "ON" : "off")}", () =>
+        {
+            ShowNpcLabels = !ShowNpcLabels;
+            _lastMessage = ShowNpcLabels ? "NPC labels stay on when the menu is closed" : "NPC labels only while the menu is open";
         }));
         _entries.Add(new Entry(() => "Test lightbar + rumble", () =>
         {

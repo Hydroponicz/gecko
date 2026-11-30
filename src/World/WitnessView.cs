@@ -72,6 +72,9 @@ public partial class WitnessView : AnimatableBody3D, IInteractable
             Position = Vector3.Up * 0.85f,
         });
         AddChild(new CollisionShape3D { Shape = new CapsuleShape3D { Radius = 0.28f, Height = 1.7f }, Position = Vector3.Up * 0.85f });
+        AddChild(new NpcDebugLabel(() =>
+            $"Witness: {State}\nnerve {_nerve} (\"Stay down!\" needs intimidation {_nerve}+)\n"
+            + $"no progress {_watchdog.SecondsWithoutProgress:0}s / {StuckWatchdog.DefaultTimeoutSeconds:0}s"));
     }
 
     public void Flee()

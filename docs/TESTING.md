@@ -183,3 +183,5 @@ Stores: Bodega + Burger Joint on South Street (south of spawn), Gas Station on W
 - [ ] Hold up a store while people are inside: they become the (purple) witnesses; an empty store has no witnesses.
 - [ ] Nobody walks into a store during a robbery or while it's CLOSED.
 - [ ] Stand in someone's way: they stop, then step around you.
+- [ ] Debug menu open: cyan labels above pedestrians / witnesses / workers show what they're doing, distance to target,
+      seconds without progress (of 120) and rescues. "NPC debug labels while playing" keeps them on with the menu closed.

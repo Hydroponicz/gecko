@@ -70,6 +70,10 @@ public partial class WorkerView : AnimatableBody3D, IInteractable
             Position = Vector3.Up * 2.1f,
         };
         AddChild(_label);
+        AddChild(new Gecko.UI.NpcDebugLabel(() =>
+            $"phase {State.Phase} | cell {State.Cell} | idle spot {State.IdleSpot?.ToString() ?? "-"}\n"
+            + $"carrying {State.Carry.Count} {State.Carry.Type?.ToString() ?? "-"} | activity {State.Activity}\n"
+            + $"no progress {State.Watchdog.SecondsWithoutProgress:0}s / 120s | rescues {State.Teleports}", height: 2.75f));
         Sync();
     }
 
