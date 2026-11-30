@@ -10,6 +10,7 @@ namespace Gecko.World;
 public enum WitnessState
 {
     Browsing,  // in the store, minding their business
+    Panicked,  // the hold-up just started: frozen, hands up, deciding what to do (3-5 s)
     Cowering,  // told to stay down, and scared enough to obey
     Fleeing,   // running for the door to call the police
     Gone,      // made it out
@@ -45,16 +46,67 @@ public partial class WitnessView : AnimatableBody3D, IInteractable
     }
 
     public WitnessState State { get; private set; } = WitnessState.Browsing;
+    private float _panicTimer;
+    private Node3D? _hands;
+
+    /// <summary>
+    /// The hold-up started: freeze in panic for 3-5 s, then cower if the robber's weapon is scary enough
+    /// (intimidation >= nerve), otherwise run for it. "Stay down!" decides it early.
+    /// </summary>
+    public void Panic(float seconds)
+    {
+        if (State != WitnessState.Browsing)
+            return;
+        State = WitnessState.Panicked;
+        _panicTimer = seconds;
+        _hands ??= MakeHands();
+        _hands.Visible = true;
+    }
+
+    private Node3D MakeHands()
+    {
+        var hands = new Node3D();
+        foreach (float x in new[] { -0.28f, 0.28f })
+        {
+            hands.AddChild(new MeshInstance3D
+            {
+                Mesh = new BoxMesh { Size = new Vector3(0.09f, 0.4f, 0.09f) },
+                MaterialOverride = _material,
+                Position = new Vector3(x, 1.8f, 0f),
+            });
+        }
+        _body.AddChild(hands);
+        return hands;
+    }
+
+    /// <summary>Scared enough of the player's drawn weapon to obey?</summary>
+    private bool Intimidated()
+    {
+        var weapon = (GetTree().GetFirstNodeInGroup(Player.Group) as Player)?.Weapons.Drawn;
+        return weapon != null && weapon.Def.Intimidation >= _nerve;
+    }
+
+    private void Cower()
+    {
+        State = WitnessState.Cowering;
+        if (_hands != null)
+            _hands.Visible = false;
+        _body.Scale = new Vector3(1f, 0.55f, 1f); // crouched on the floor
+    }
+
+    /// <summary>While cowering: if the robber puts their weapon away, this one may chance it.</summary>
+    public bool IsCoweringButUnimpressed => State == WitnessState.Cowering && !Intimidated();
 
     public Vector3 InteractPosition => GlobalPosition + Vector3.Up * 1.0f;
     public float InteractRadius => 0.3f;
-    public bool IsAvailable => IsInstanceValid(this) && State is WitnessState.Browsing or WitnessState.Fleeing or WitnessState.Cowering;
+    public bool IsAvailable => IsInstanceValid(this) && State is WitnessState.Browsing or WitnessState.Panicked or WitnessState.Fleeing or WitnessState.Cowering;
     public bool RequiresApproach => false;
     public string Title => "Customer";
     public string Status => State switch
     {
         WitnessState.Fleeing => "Running for the door!",
         WitnessState.Cowering => "Cowering on the floor",
+        WitnessState.Panicked => $"Frozen in panic ({Mathf.CeilToInt(_panicTimer)}s)",
         _ => "Watching nervously",
     };
 
@@ -73,7 +125,7 @@ public partial class WitnessView : AnimatableBody3D, IInteractable
         });
         AddChild(new CollisionShape3D { Shape = new CapsuleShape3D { Radius = 0.28f, Height = 1.7f }, Position = Vector3.Up * 0.85f });
         AddChild(new NpcDebugLabel(() =>
-            $"Witness: {State}\nnerve {_nerve} (\"Stay down!\" needs intimidation {_nerve}+)\n"
+            $"Witness: {State}{(State == WitnessState.Panicked ? $" ({_panicTimer:0.0}s)" : "")}\nnerve {_nerve} (\"Stay down!\" needs intimidation {_nerve}+)\n"
             + $"no progress {_watchdog.SecondsWithoutProgress:0}s / {StuckWatchdog.DefaultTimeoutSeconds:0}s"));
     }
 
@@ -83,6 +135,8 @@ public partial class WitnessView : AnimatableBody3D, IInteractable
             return;
         State = WitnessState.Fleeing;
         _body.Scale = Vector3.One;
+        if (_hands != null)
+            _hands.Visible = false;
         _waypoint = 0;
         _bestDistance = float.MaxValue;
         _watchdog.Progress();
@@ -98,6 +152,18 @@ public partial class WitnessView : AnimatableBody3D, IInteractable
             // Out of view? Then they're truly gone (never vanish in front of the player).
             if (player == null || player.GlobalPosition.DistanceTo(GlobalPosition) > LeaveDistance)
                 QueueFree();
+            return;
+        }
+        if (State == WitnessState.Panicked)
+        {
+            _panicTimer -= dt;
+            if (_panicTimer <= 0f)
+            {
+                if (Intimidated())
+                    Cower();
+                else
+                    Flee();
+            }
             return;
         }
         if (State != WitnessState.Fleeing)
@@ -147,8 +213,7 @@ public partial class WitnessView : AnimatableBody3D, IInteractable
             {
                 if (weapon != null && weapon.Def.Intimidation >= _nerve)
                 {
-                    State = WitnessState.Cowering;
-                    _body.Scale = new Vector3(1f, 0.55f, 1f); // crouched on the floor
+                    Cower();
                     GameHud.Instance.Notify("The customer drops to the floor.");
                 }
                 else

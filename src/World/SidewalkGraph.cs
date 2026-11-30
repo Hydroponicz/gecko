@@ -61,16 +61,38 @@ public sealed class SidewalkGraph
         // A short branch from the nearest sidewalk point to each store's door.
         foreach (var store in stores)
         {
+            // Only sidewalk in FRONT of the door: walking there must never cut through the building.
             var door = store.DoorOutside;
-            int nearest = graph.Nearest(door);
+            var facing = store.GlobalBasis.Z;
+            facing.Y = 0f;
+            int nearest = graph.NearestWhere(door, p => (p - door).Dot(facing) > -0.5f);
             if (nearest < 0 || graph._points[nearest].DistanceTo(door) > 20f)
+            {
+                GD.PushWarning($"Store '{store.DisplayName}': no sidewalk in front of its door; pedestrians won't visit.");
                 continue;
+            }
             int doorNode = graph.Add(new Vector3(door.X, 0, door.Z));
             graph.Link(nearest, doorNode);
             graph.StoreDoors[doorNode] = store;
         }
         graph.Main = graph.LargestComponent();
         return graph;
+    }
+
+    public int NearestWhere(Vector3 position, Func<Vector3, bool> accept)
+    {
+        int best = -1;
+        float bestDistance = float.MaxValue;
+        for (int i = 0; i < _points.Count; i++)
+        {
+            float d = _points[i].DistanceSquaredTo(position);
+            if (d < bestDistance && accept(_points[i]))
+            {
+                bestDistance = d;
+                best = i;
+            }
+        }
+        return best;
     }
 
     public int Nearest(Vector3 position)

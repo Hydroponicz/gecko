@@ -171,7 +171,7 @@ public partial class StoreNode
                 _ =>
                 {
                     AddHeat(robbery.Hit(intimidation), player, "assault");
-                    WitnessesReact(0.5f);
+                    WitnessesReact(0.25f);
                     GameHud.Instance.Notify(robbery.Clerk == ClerkCondition.KnockedOut ? "The clerk is out cold. Empty the register yourself."
                         : robbery.Phase == RobberyPhase.Complying ? "\"Okay, okay! Take it!\"" : "\"You're crazy!\"");
                     return 1;
@@ -184,7 +184,7 @@ public partial class StoreNode
                 _ =>
                 {
                     AddHeat(robbery.Kill(), player, "murder");
-                    WitnessesReact(0.9f);
+                    WitnessesReact(0.6f);
                     GameHud.Instance.Notify("Empty the register yourself at the counter.");
                     return 1;
                 }));
@@ -217,9 +217,8 @@ public partial class StoreNode
                 continue;
             var at = ToLocal(customer.GlobalPosition);
             customer.BecomeWitness(this);
-            SpawnWitness(at);
+            SpawnWitness(at).Panic(3f + (float)_random.NextDouble() * 2f);
         }
-        WitnessesReact(0.25f);
         _witnessTimer = 0f;
         return 1;
     }
@@ -261,17 +260,18 @@ public partial class StoreNode
 
     // ---- Witnesses ----
 
-    private void SpawnWitness(Vector3 spot)
+    private WitnessView SpawnWitness(Vector3 spot)
     {
         var witness = new WitnessView(this, nerve: _random.Next(1, 9)) { Position = spot };
         AddChild(witness);
         _witnesses.Add(witness);
+        return witness;
     }
 
-    /// <summary>Every witness who isn't cowering may bolt for the door.</summary>
+    /// <summary>Cowering witnesses may still bolt (violence, or you lowering your weapon).</summary>
     private void WitnessesReact(float chance)
     {
-        foreach (var witness in _witnesses.Where(w => IsInstanceValid(w) && w.State == WitnessState.Browsing))
+        foreach (var witness in _witnesses.Where(w => IsInstanceValid(w) && w.State == WitnessState.Cowering))
         {
             if (_random.NextDouble() < chance)
                 witness.Flee();
@@ -284,7 +284,12 @@ public partial class StoreNode
         if (_witnessTimer < WitnessCheckSeconds || _robbery is not { Phase: not RobberyPhase.Finished })
             return;
         _witnessTimer = 0f;
-        WitnessesReact(0.12f); // the longer you stay, the likelier someone runs
+        // The longer you stay the likelier someone runs - much likelier if you've put your weapon away.
+        foreach (var witness in _witnesses.Where(w => IsInstanceValid(w) && w.State == WitnessState.Cowering))
+        {
+            if (_random.NextDouble() < (witness.IsCoweringButUnimpressed ? 0.35f : 0.04f))
+                witness.Flee();
+        }
     }
 
     /// <summary>Where witnesses run: out through the door and down the street.</summary>
