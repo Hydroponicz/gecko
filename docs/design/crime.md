@@ -1,6 +1,6 @@
 # Crime: Weapons, Heat, Robberies, Street Dealing — Design
 
-Status: **6a part 1 done** (weapons, stores, black market, heat meter); 6a part 2 (robberies) in progress.
+Status: **6a done** (weapons, stores, black market, heat meter, robberies). Next: 6b.
 Next: 6a part 2 (robberies), then 6b (street dealing).
 
 ## Weapons
@@ -32,7 +32,7 @@ Weapons are holstered on the body, separate from what's in your hands.
 - Sources (part 2): robberies, hitting/killing, witnesses reporting, registered guns (3x).
 - Police react to it in step 7 (GTA-like response, including robberies in progress).
 
-## 6a part 2: Robberies (built, awaiting test)
+## 6a part 2: Robberies (done)
 - Stores: Bodega and Burger Joint (South Street), Gas Station (West Ave); robbed stores close 1-3 game days
   (CLOSED barrier in the doorway, once you've left).
 
@@ -46,6 +46,8 @@ Weapons are holstered on the body, separate from what's in your hands.
 - The register empties over 12 s (clerk or you). "Take the bag" any time; walking 14 m away without it = nothing.
 - Heat: hold-up +10, each hit +8, kill +35, witness gets away +25; x3 when the drawn gun is registered.
 - Hits: +3 intimidation each; the third hit knocks the clerk out.
+- Known limitation: customers currently only appear when the hold-up starts. Planned (6b): customers come and
+  go from stores over time (walk in, browse, buy, leave), so who is inside depends on timing.
 - Witnesses: 50% chance a customer is inside. They may bolt (25% at the hold-up, 50% per hit, 90% on a kill,
   12% every 4 s you stay). "Stay down!" works if your weapon's intimidation beats their nerve (1-8).
   A witness who gets ~16 m out calls the police (store flagged for step 7). They follow the never-stuck rules.
