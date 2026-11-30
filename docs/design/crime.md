@@ -63,7 +63,7 @@ Weapons are holstered on the body, separate from what's in your hands.
   clerk shotgun under the counter, silent alarms.
 - Placeholder: Hit / Kill are targeting options until real melee combat (step 9).
 
-## Pedestrians (6b part 1, built, awaiting test)
+## Pedestrians (6b part 1, done)
 - Walking paths are generated along the middle of every sidewalk (points every ~8 m), joined at
   intersections, with a branch to each store door; only the main connected network is used.
 - ~12 pedestrians around the player; they spawn 30-75 m away and out of view, and despawn only when
