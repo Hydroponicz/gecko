@@ -1,6 +1,6 @@
 # Crime: Weapons, Heat, Robberies, Street Dealing — Design
 
-Status: **6a part 1 built (awaiting test)**: weapons, stores, black market, heat meter.
+Status: **6a part 1 done** (weapons, stores, black market, heat meter); 6a part 2 (robberies) in progress.
 Next: 6a part 2 (robberies), then 6b (street dealing).
 
 ## Weapons
